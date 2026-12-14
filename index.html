@@ -90,6 +90,23 @@
     border-radius: 4px;
     letter-spacing: 0.8px;
   }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+  }
+  .sync-pill.live {
+    background: rgba(22, 163, 74, 0.2);
+    color: #86efac;
+    border-color: #16a34a;
+  }
   .top-btns {
     display: flex;
     gap: 8px;
@@ -1015,6 +1032,12 @@
     word-break: break-all;
     margin: 10px 0;
   }
+  .help-note {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
   .toast-banner {
     position: fixed;
     bottom: 20px;
@@ -1049,6 +1072,7 @@
     <div class="brand-group">
       <span class="brand-title">Suite Gráfica Deportiva Live</span>
       <span class="badge-4k">4K 3840×2160</span>
+      <span class="sync-pill" id="sync-status-pill">● Local</span>
     </div>
     <div class="top-btns">
       <button class="btn-green" onclick="downloadStandaloneHtml()">⬇ Descargar HTML</button>
@@ -1245,7 +1269,7 @@
       <button class="tab-trigger" onclick="switchTab('pane-clubs', this)">2. Escudos, Torneo y Fondo</button>
       <button class="tab-trigger" onclick="switchTab('pane-plates', this)">3. Intro Vidrio, Entretiempo y Estadísticas</button>
       <button class="tab-trigger" onclick="switchTab('pane-lineups', this)">4. Alineaciones (30) y Árbitros</button>
-      <button class="tab-trigger" onclick="switchTab('pane-sponsors', this)">5. Auspiciadores y Link OBS/vMix</button>
+      <button class="tab-trigger" onclick="switchTab('pane-sponsors', this)">5. Auspiciadores, 2 Celulares y Link OBS</button>
     </div>
 
     <!-- PESTAÑA 1 -->
@@ -1498,7 +1522,7 @@
 
     <!-- PESTAÑA 5 -->
     <div class="tab-panel" id="pane-sponsors">
-      <div class="cols-2">
+      <div class="cols-3">
         <div class="box-card">
           <h3>Carrusel de Auspiciadores</h3>
           <label>Subir Logos de Auspiciadores</label>
@@ -1514,8 +1538,24 @@
         </div>
 
         <div class="box-card">
+          <h3>Sincronía entre 2 Celulares (Nube)</h3>
+          <p class="help-note">
+            Pega aquí la URL de tu <b>Firebase Realtime Database</b> (o usa el enlace de sala para compartir). Así el cronómetro y los goles avanzan en ambos celulares al mismo tiempo sin que tú toques código.
+          </p>
+          <label>URL de Firebase Realtime Database</label>
+          <input type="text" id="in-fb-url" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" oninput="applyInputs()">
+          <label>Código o Nombre de Sala</label>
+          <input type="text" id="in-room-id" value="marcador-espinar-1" oninput="applyInputs()">
+          <div class="inline-group">
+            <button class="btn-blue btn-sm" onclick="copyRemoteControlUrl()">📱 Copiar Enlace para 2do Celular</button>
+            <button class="btn-dark btn-sm" onclick="testCloudSync()">🔄 Probar Conexión</button>
+          </div>
+          <div class="link-box" id="remote-link-txt" style="font-size:0.76rem;"></div>
+        </div>
+
+        <div class="box-card">
           <h3>Enlace Transparente para OBS / vMix</h3>
-          <p style="font-size:0.83rem;color:#cbd5e1;line-height:1.45;">
+          <p class="help-note">
             Abre este archivo en tu navegador, copia el enlace que termina en <b>?overlay=1</b> y pégalo en <b>OBS Studio</b> (Navegador) o <b>vMix</b> (Web Browser) en <b>3840×2160</b> (o <b>1920×1080</b>).
           </p>
           <div class="link-box" id="overlay-link-txt"></div>
@@ -1533,8 +1573,8 @@
 const SHIELD_H = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><path d="M10 10 H110 V75 C110 108 60 132 60 132 C60 132 10 108 10 75 Z" fill="#1e293b" stroke="#ffffff" stroke-width="6"/><path d="M35 16 H52 V118 L35 107 Z" fill="#ffffff"/><path d="M68 16 H85 V107 L68 118 Z" fill="#ffffff"/></svg>');
 const SHIELD_A = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><path d="M10 10 H110 V75 C110 108 60 132 60 132 C60 132 10 108 10 75 Z" fill="#1d4ed8" stroke="#facc15" stroke-width="6"/><circle cx="60" cy="65" r="26" fill="#dc2626" stroke="#ffffff" stroke-width="4"/></svg>');
 
-const STORE_KEY = "marcador_4k_espinar_v2";
-const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("marcador_4k_channel_v2") : null;
+const STORE_KEY = "marcador_4k_espinar_v3";
+const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("marcador_4k_channel_v3") : null;
 
 let appState = {
   homeName: "UNIÓN SOCIAL PACOPATA",
@@ -1562,11 +1602,15 @@ let appState = {
   channelLogo: "",
   sbBg: "",
 
+  // Cronómetro basado en marca de tiempo para que el segundo celular calcule exacto
   min: 0,
   sec: 0,
   period: "1T",
   extraMin: 0,
   running: false,
+  timerBaseSec: 0,
+  timerStartedAt: 0,
+  updatedAt: 0,
 
   showSb: true,
   showBug: true,
@@ -1605,15 +1649,20 @@ let appState = {
     { type: "text", val: "LLAQTANCHIS TV • LA NUEVA IMAGEN DEL SUR" },
     { type: "text", val: "GOOL 30 • TODO DEPORTES EN VIVO" }
   ],
-  sponsorSec: 5
+  sponsorSec: 5,
+
+  // Sincronización remota opcional (Firebase Realtime Database REST)
+  fbUrl: "",
+  roomId: "marcador-espinar-1"
 };
 
 let clockInt = null;
+let cloudPollInt = null;
 let sponsorInt = null;
 let spIdx = 0;
 let toastTimer = null;
+let isApplyingRemote = false;
 
-// Muestra un aviso no bloqueante sin usar alert() ni confirm()
 function showNotice(msg) {
   const el = document.getElementById("toast-notice");
   if (!el) return;
@@ -1629,7 +1678,139 @@ function isOverlay() {
   return new URLSearchParams(window.location.search).get("overlay") === "1";
 }
 
+function getCleanFbBaseUrl() {
+  const raw = (appState.fbUrl || "").trim().replace(/\/+$/, "");
+  if (!raw) return "";
+  if (!/^https?:\/\//i.test(raw)) return "";
+  return raw;
+}
+
+function getSafeRoomSlug() {
+  const slug = (appState.roomId || "marcador-espinar-1")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "_");
+  return slug || "marcador-espinar-1";
+}
+
+function getCloudEndpoint() {
+  const base = getCleanFbBaseUrl();
+  if (!base) return "";
+  return `${base}/marcador_salas/${getSafeRoomSlug()}.json`;
+}
+
+function updateSyncBadge(modeText, isLive) {
+  const pill = document.getElementById("sync-status-pill");
+  if (!pill) return;
+  pill.textContent = modeText;
+  pill.classList.toggle("live", Boolean(isLive));
+}
+
+function computeElapsedSecondsNow() {
+  const base = Math.max(0, parseInt(appState.timerBaseSec, 10) || 0);
+  if (appState.running && appState.timerStartedAt > 0) {
+    const delta = Math.max(0, Math.floor((Date.now() - appState.timerStartedAt) / 1000));
+    return base + delta;
+  }
+  return base;
+}
+
+function syncClockFieldsFromElapsed() {
+  const totalSec = computeElapsedSecondsNow();
+  appState.min = Math.floor(totalSec / 60);
+  appState.sec = totalSec % 60;
+}
+
+function pushCloudState() {
+  const endpoint = getCloudEndpoint();
+  if (!endpoint) {
+    updateSyncBadge("● Local", false);
+    return;
+  }
+  appState.updatedAt = Date.now();
+  fetch(endpoint, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(appState)
+  }).then((res) => {
+    if (res.ok) {
+      updateSyncBadge("● Nube Activa", true);
+    } else {
+      updateSyncBadge("● Revisar Nube", false);
+    }
+  }).catch(() => {
+    updateSyncBadge("● Sin Nube", false);
+  });
+}
+
+function pullCloudState(showToast) {
+  const endpoint = getCloudEndpoint();
+  if (!endpoint) return;
+  fetch(`${endpoint}?t=${Date.now()}`, { cache: "no-store" })
+    .then((res) => {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then((remoteData) => {
+      updateSyncBadge("● Nube Activa", true);
+      if (!remoteData || typeof remoteData !== "object") {
+        if (showToast) showNotice("Nube conectada; sala vacía lista para usar");
+        return;
+      }
+      const localStamp = appState.updatedAt || 0;
+      const remoteStamp = remoteData.updatedAt || 0;
+      if (remoteStamp >= localStamp) {
+        isApplyingRemote = true;
+        const keepFb = appState.fbUrl;
+        const keepRoom = appState.roomId;
+        appState = Object.assign({}, appState, remoteData);
+        if (!appState.fbUrl && keepFb) appState.fbUrl = keepFb;
+        if (!appState.roomId && keepRoom) appState.roomId = keepRoom;
+        syncClockFieldsFromElapsed();
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+        if (!isOverlay()) {
+          fillInputs();
+          renderStatsEditor();
+          renderSponsorTags();
+        }
+        paintStage();
+        renderSponsorSlide();
+        isApplyingRemote = false;
+        if (showToast) showNotice("Sincronizado desde la nube");
+      }
+    })
+    .catch(() => {
+      updateSyncBadge("● Revisar URL Nube", false);
+      if (showToast) showNotice("No se pudo conectar con esa URL de Firebase");
+    });
+}
+
+function testCloudSync() {
+  if (!getCleanFbBaseUrl()) {
+    showNotice("Escribe primero una URL válida de Firebase Realtime Database");
+    return;
+  }
+  pushCloudState();
+  pullCloudState(true);
+}
+
+function startCloudLoop() {
+  clearInterval(cloudPollInt);
+  if (!getCleanFbBaseUrl()) {
+    updateSyncBadge("● Local", false);
+    return;
+  }
+  pullCloudState(false);
+  cloudPollInt = setInterval(() => {
+    pullCloudState(false);
+  }, 1000);
+}
+
 function saveAndSync() {
+  if (!isApplyingRemote) {
+    appState.updatedAt = Date.now();
+  }
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(appState));
   } catch (e) {
@@ -1638,9 +1819,17 @@ function saveAndSync() {
   if (bc) {
     bc.postMessage(appState);
   }
+  if (!isApplyingRemote) {
+    pushCloudState();
+  }
 }
 
 function loadStore() {
+  // Leer parámetros de consulta si vienen en el enlace (por ejemplo ?room=...)
+  const params = new URLSearchParams(window.location.search);
+  const urlRoom = params.get("room");
+  const urlFb = params.get("fb");
+
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
@@ -1649,6 +1838,10 @@ function loadStore() {
   } catch (e) {
     console.warn("Error al leer estado guardado:", e);
   }
+
+  if (urlRoom) appState.roomId = urlRoom;
+  if (urlFb) appState.fbUrl = urlFb;
+  syncClockFieldsFromElapsed();
 }
 
 function renderStatsEditor() {
@@ -1676,6 +1869,8 @@ function setStatVal(idx, side, v) {
 function fillInputs() {
   const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v; };
+
+  syncClockFieldsFromElapsed();
 
   setV("in-home-name", appState.homeName);
   setV("in-home-abbr", appState.homeAbbr);
@@ -1721,10 +1916,17 @@ function fillInputs() {
   setV("in-narrator", appState.narrator);
   setV("in-commentator", appState.commentator);
   setV("in-sponsor-sec", appState.sponsorSec);
+
+  setV("in-fb-url", appState.fbUrl || "");
+  setV("in-room-id", appState.roomId || "marcador-espinar-1");
+  updateRemoteLinkPreview();
 }
 
 function applyInputs() {
   const g = id => document.getElementById(id);
+  const prevFb = appState.fbUrl;
+  const prevRoom = appState.roomId;
+
   appState.homeName = g("in-home-name").value;
   appState.homeAbbr = g("in-home-abbr").value.toUpperCase();
   appState.homeColor = g("in-home-color").value;
@@ -1766,8 +1968,16 @@ function applyInputs() {
   appState.narrator = g("in-narrator").value;
   appState.commentator = g("in-commentator").value;
 
+  if (g("in-fb-url")) appState.fbUrl = g("in-fb-url").value.trim();
+  if (g("in-room-id")) appState.roomId = g("in-room-id").value.trim() || "marcador-espinar-1";
+
+  updateRemoteLinkPreview();
   paintStage();
   saveAndSync();
+
+  if (prevFb !== appState.fbUrl || prevRoom !== appState.roomId) {
+    startCloudLoop();
+  }
 }
 
 function paintPlayers(elId, raw, maxCount) {
@@ -1778,6 +1988,8 @@ function paintPlayers(elId, raw, maxCount) {
 }
 
 function paintStage() {
+  syncClockFieldsFromElapsed();
+
   document.getElementById("out-home-stripe").style.background = appState.homeColor;
   document.getElementById("out-away-stripe").style.background = appState.awayColor;
   document.getElementById("out-home-logo").src = appState.homeLogo || SHIELD_H;
@@ -1824,6 +2036,12 @@ function paintStage() {
 
   document.getElementById("out-period").textContent = appState.period;
   document.getElementById("out-clock").textContent = `${String(appState.min).padStart(2, "0")}:${String(appState.sec).padStart(2, "0")}`;
+
+  const mEl = document.getElementById("in-min");
+  const sEl = document.getElementById("in-sec");
+  if (mEl && document.activeElement !== mEl) mEl.value = appState.min;
+  if (sEl && document.activeElement !== sEl) sEl.value = appState.sec;
+
   const ex = document.getElementById("out-added");
   if (appState.extraMin > 0) {
     ex.style.display = "flex";
@@ -1935,33 +2153,40 @@ function addCard(side, delta) {
   saveAndSync();
 }
 
-function runTimer() {
-  if (appState.running) return;
-  appState.running = true;
+function startLocalTickLoop() {
   clearInterval(clockInt);
   clockInt = setInterval(() => {
-    appState.sec++;
-    if (appState.sec >= 60) {
-      appState.sec = 0;
-      appState.min++;
+    if (appState.running) {
+      paintStage();
     }
-    const mEl = document.getElementById("in-min");
-    const sEl = document.getElementById("in-sec");
-    if (mEl) mEl.value = appState.min;
-    if (sEl) sEl.value = appState.sec;
+  }, 500);
+}
+
+function runTimer() {
+  if (appState.running) {
     paintStage();
-    saveAndSync();
-  }, 1000);
+    return;
+  }
+  appState.timerBaseSec = computeElapsedSecondsNow();
+  appState.timerStartedAt = Date.now();
+  appState.running = true;
+  paintStage();
+  saveAndSync();
 }
 
 function stopTimer() {
+  appState.timerBaseSec = computeElapsedSecondsNow();
+  appState.timerStartedAt = 0;
   appState.running = false;
-  clearInterval(clockInt);
+  syncClockFieldsFromElapsed();
+  paintStage();
   saveAndSync();
 }
 
 function zeroTimer() {
-  stopTimer();
+  appState.running = false;
+  appState.timerBaseSec = 0;
+  appState.timerStartedAt = 0;
   appState.min = 0;
   appState.sec = 0;
   document.getElementById("in-min").value = 0;
@@ -1971,14 +2196,22 @@ function zeroTimer() {
 }
 
 function manualTimer() {
-  appState.min = Math.max(0, parseInt(document.getElementById("in-min").value, 10) || 0);
-  appState.sec = Math.max(0, Math.min(59, parseInt(document.getElementById("in-sec").value, 10) || 0));
+  const m = Math.max(0, parseInt(document.getElementById("in-min").value, 10) || 0);
+  const s = Math.max(0, Math.min(59, parseInt(document.getElementById("in-sec").value, 10) || 0));
+  appState.min = m;
+  appState.sec = s;
+  appState.timerBaseSec = (m * 60) + s;
+  if (appState.running) {
+    appState.timerStartedAt = Date.now();
+  }
   paintStage();
   saveAndSync();
 }
 
 function setHalf(min, period) {
-  stopTimer();
+  appState.running = false;
+  appState.timerBaseSec = min * 60;
+  appState.timerStartedAt = 0;
   appState.min = min;
   appState.sec = 0;
   appState.period = period;
@@ -2089,7 +2322,7 @@ function startSponsorLoop() {
       renderSponsorSlide();
     }
   }, appState.sponsorSec * 1000);
-  saveAndSync();
+  if (!isApplyingRemote) saveAndSync();
 }
 
 function switchTab(id, btn) {
@@ -2123,7 +2356,38 @@ function fitStage() {
 }
 
 function getOverlayLink() {
-  return `${window.location.href.split("?")[0]}?overlay=1`;
+  const base = window.location.href.split("?")[0];
+  const room = encodeURIComponent(getSafeRoomSlug());
+  const fb = encodeURIComponent(getCleanFbBaseUrl());
+  return fb ? `${base}?overlay=1&room=${room}&fb=${fb}` : `${base}?overlay=1`;
+}
+
+function getRemoteControlLink() {
+  const base = window.location.href.split("?")[0];
+  const room = encodeURIComponent(getSafeRoomSlug());
+  const fb = encodeURIComponent(getCleanFbBaseUrl());
+  if (fb) return `${base}?room=${room}&fb=${fb}`;
+  return `${base}?room=${room}`;
+}
+
+function updateRemoteLinkPreview() {
+  const rBox = document.getElementById("remote-link-txt");
+  if (rBox) rBox.textContent = getRemoteControlLink();
+  const oBox = document.getElementById("overlay-link-txt");
+  if (oBox) oBox.textContent = getOverlayLink();
+}
+
+function copyRemoteControlUrl() {
+  const link = getRemoteControlLink();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => {
+      showNotice("Enlace para el 2do celular copiado");
+    }).catch(() => {
+      fallbackCopyText(link);
+    });
+  } else {
+    fallbackCopyText(link);
+  }
 }
 
 function copyOverlayUrl() {
@@ -2147,7 +2411,7 @@ function fallbackCopyText(text) {
     ta.select();
     document.execCommand("copy");
     document.body.removeChild(ta);
-    showNotice("Enlace overlay copiado");
+    showNotice("Enlace copiado");
   } catch (e) {
     showNotice("Copia el enlace desde el recuadro de la Pestaña 5");
   }
@@ -2164,12 +2428,12 @@ function downloadStandaloneHtml() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "marcador-deportivo-live-4k.html";
+    link.download = "index.html";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showNotice("Descargando marcador-deportivo-live-4k.html");
+    showNotice("Descargando index.html listo para subir a GitHub");
   } catch (e) {
     showNotice("No se pudo iniciar la descarga");
   }
@@ -2178,18 +2442,24 @@ function downloadStandaloneHtml() {
 if (bc) {
   bc.onmessage = (e) => {
     if (e.data) {
+      isApplyingRemote = true;
       appState = Object.assign({}, appState, e.data);
+      syncClockFieldsFromElapsed();
       paintStage();
       renderSponsorSlide();
+      isApplyingRemote = false;
     }
   };
 }
 window.addEventListener("storage", (e) => {
   if (e.key === STORE_KEY && e.newValue) {
     try {
+      isApplyingRemote = true;
       appState = Object.assign({}, appState, JSON.parse(e.newValue));
+      syncClockFieldsFromElapsed();
       paintStage();
       renderSponsorSlide();
+      isApplyingRemote = false;
     } catch (err) {}
   }
 });
@@ -2203,12 +2473,13 @@ window.addEventListener("DOMContentLoaded", () => {
     renderStatsEditor();
     fillInputs();
     renderSponsorTags();
-    const lBox = document.getElementById("overlay-link-txt");
-    if (lBox) lBox.textContent = getOverlayLink();
+    updateRemoteLinkPreview();
   }
   paintStage();
   renderSponsorSlide();
   startSponsorLoop();
+  startLocalTickLoop();
+  startCloudLoop();
   fitStage();
 });
 </script>
