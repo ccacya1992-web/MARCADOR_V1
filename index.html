@@ -32,7 +32,6 @@
     min-height: 100vh;
   }
 
-  /* MODO SOLO OVERLAY TRANSPARENTE (?overlay=1) */
   body.overlay-mode {
     background: transparent !important;
     overflow: hidden !important;
@@ -59,7 +58,6 @@
     background: transparent !important;
   }
 
-  /* BARRA SUPERIOR */
   .top-bar {
     background: linear-gradient(90deg, #0d1320 0%, #151e30 50%, #0d1320 100%);
     border-bottom: 1px solid var(--border-subtle);
@@ -139,7 +137,6 @@
   .btn-dark:hover { background: #2d3b52; }
   .btn-sm { padding: 5px 10px; font-size: 0.77rem; }
 
-  /* SECCIÓN DE PREVISUALIZACIÓN EN VIVO */
   .viewer-section {
     background: radial-gradient(circle at top, #1b263b 0%, #090d16 75%);
     padding: 16px 20px 20px;
@@ -194,7 +191,6 @@
     background: #00b140 !important;
   }
 
-  /* LIENZO BASE 1920x1080 ESCALADO A 4K (3840x2160) */
   #gfx-stage {
     width: 1920px;
     height: 1080px;
@@ -206,9 +202,6 @@
     overflow: hidden;
   }
 
-  /* =========================================================
-     1. MARCADOR SUPERIOR IZQUIERDO (ESTILO BROADCAST COMPACTO)
-     ========================================================= */
   .sb-wrap {
     position: absolute;
     top: 42px;
@@ -384,9 +377,199 @@
     border-bottom: 2px solid #fff;
   }
 
-  /* =========================================================
-     2. MOSCA / LOGO DEL CANAL SUPERIOR DERECHA + VIVO
-     ========================================================= */
+  .pen-wrap {
+    margin-top: 8px;
+    background: rgba(9, 13, 22, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-left: 5px solid var(--gold-tv);
+    border-radius: 8px;
+    padding: 8px 16px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+    min-width: 460px;
+  }
+  .pen-wrap.active {
+    display: flex;
+  }
+  .pen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 4px;
+  }
+  .pen-title {
+    color: var(--gold-tv);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .pen-score-summary {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+  }
+  .pen-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .pen-team-lbl {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    min-width: 58px;
+    letter-spacing: 0.5px;
+  }
+  .pen-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pen-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .pen-dot.scored {
+    background: #16a34a;
+    border-color: #86efac;
+    box-shadow: 0 0 8px rgba(22, 163, 74, 0.7);
+  }
+  .pen-dot.missed {
+    background: #dc2626;
+    border-color: #fca5a5;
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.7);
+  }
+  .pen-total {
+    color: #fde047;
+    font-size: 20px;
+    font-weight: 900;
+    min-width: 24px;
+    text-align: right;
+  }
+
+  .goal-fx-overlay {
+    position: absolute;
+    top: 42px;
+    left: 54px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+    transform-origin: top left;
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 40;
+  }
+  .goal-fx-overlay.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .goal-fx-card {
+    width: 900px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(11, 16, 28, 0.97) 0%, rgba(24, 34, 56, 0.96) 100%);
+    backdrop-filter: blur(14px);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 28px rgba(239, 35, 60, 0.45);
+  }
+  .goal-fx-ribbon {
+    background: linear-gradient(90deg, #b91c1c 0%, #ef233c 35%, #facc15 50%, #ef233c 65%, #b91c1c 100%);
+    background-size: 200% auto;
+    padding: 5px 18px;
+    text-align: center;
+    color: #fff;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    animation: goalShine 1.4s linear infinite;
+  }
+  @keyframes goalShine {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+  .goal-fx-body {
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .goal-fx-shield-wrap {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 72%);
+    border: 2px solid rgba(255,255,255,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .goal-fx-shield-wrap img {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.75));
+  }
+  .goal-fx-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .goal-fx-club {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.1;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .goal-fx-scorer {
+    color: #fde047;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .goal-fx-scorepill {
+    background: #090d16;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-radius: 10px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 32px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
   .bug-wrap {
     position: absolute;
     top: 42px;
@@ -433,9 +616,6 @@
     letter-spacing: 1.5px;
   }
 
-  /* =========================================================
-     3. INTRO DEL PARTIDO — EFECTO VIDRIO TRANSPARENTE (GLASSMORPHISM)
-     ========================================================= */
   .plate-overlay {
     position: absolute;
     inset: 0;
@@ -551,9 +731,6 @@
     text-shadow: 0 2px 6px rgba(0,0,0,0.85);
   }
 
-  /* =========================================================
-     4. BANNER ENTRETIEMPO / FINAL DEL PARTIDO
-     ========================================================= */
   .bottom-plate {
     position: absolute;
     bottom: 136px;
@@ -638,9 +815,6 @@
     font-weight: 600;
   }
 
-  /* =========================================================
-     5. PLACA DE ESTADÍSTICAS
-     ========================================================= */
   .stats-box {
     width: 1140px;
     background: rgba(12, 17, 28, 0.92);
@@ -722,9 +896,6 @@
     transition: width 0.45s ease;
   }
 
-  /* =========================================================
-     6. PLACA DE ALINEACIONES (HASTA 30 JUGADORES POR EQUIPO)
-     ========================================================= */
   .lineups-box {
     width: 1540px;
     background: rgba(12, 17, 28, 0.94);
@@ -805,9 +976,6 @@
     font-weight: 800;
   }
 
-  /* =========================================================
-     7. PLACA DE ÁRBITROS Y COMENTARISTAS
-     ========================================================= */
   .officials-box {
     width: 1280px;
     background: rgba(12, 16, 25, 0.93);
@@ -852,9 +1020,6 @@
     font-weight: 800;
   }
 
-  /* =========================================================
-     8. CARRUSEL INFERIOR DE AUSPICIADORES
-     ========================================================= */
   .sponsors-wrap {
     position: absolute;
     bottom: 32px;
@@ -911,9 +1076,6 @@
     letter-spacing: 1px;
   }
 
-  /* =========================================================
-     CONSOLA DE CONTROL (PESTAÑAS Y FORMULARIOS)
-     ========================================================= */
   .console-ui {
     max-width: 1280px;
     width: 100%;
@@ -1064,15 +1226,13 @@
 </head>
 <body>
 
-  <!-- AVISO VISUAL EN PANTALLA -->
   <div class="toast-banner" id="toast-notice">Listo</div>
 
-  <!-- BARRA SUPERIOR DE DESCARGA Y CONEXIÓN -->
   <header class="top-bar console-ui">
     <div class="brand-group">
       <span class="brand-title">Suite Gráfica Deportiva Live</span>
       <span class="badge-4k">4K 3840×2160</span>
-      <span class="sync-pill" id="sync-status-pill">● Local</span>
+      <span class="sync-pill live" id="sync-status-pill">● Enlace Directo Activo</span>
     </div>
     <div class="top-btns">
       <button class="btn-green" onclick="downloadStandaloneHtml()">⬇ Descargar HTML</button>
@@ -1081,7 +1241,6 @@
     </div>
   </header>
 
-  <!-- VISOR EN VIVO -->
   <section class="viewer-section">
     <div class="viewer-bar console-ui">
       <span>Vista previa 4K (16:9) • Fondo transparente listo para OBS, vMix y transmisiones</span>
@@ -1095,7 +1254,6 @@
     <div class="stage-box" id="stage-box">
       <div id="gfx-stage">
 
-        <!-- 1. MARCADOR SUPERIOR IZQUIERDO -->
         <div class="sb-wrap" id="sb-wrap">
           <div class="sb-league-pill">
             <img id="out-top-brand-img" src="" style="display:none;" alt="Logo">
@@ -1132,9 +1290,25 @@
             </div>
             <div class="sb-added-badge" id="out-added" style="display:none;">+0'</div>
           </div>
+
+          <div class="pen-wrap" id="pen-wrap">
+            <div class="pen-header">
+              <span class="pen-title">TANDA DE PENALES</span>
+              <span class="pen-score-summary" id="out-pen-summary">0 - 0</span>
+            </div>
+            <div class="pen-row">
+              <span class="pen-team-lbl" id="out-pen-home-abbr">LOC</span>
+              <div class="pen-dots" id="out-pen-home-dots"></div>
+              <span class="pen-total" id="out-pen-home-total">0</span>
+            </div>
+            <div class="pen-row">
+              <span class="pen-team-lbl" id="out-pen-away-abbr">VIS</span>
+              <div class="pen-dots" id="out-pen-away-dots"></div>
+              <span class="pen-total" id="out-pen-away-total">0</span>
+            </div>
+          </div>
         </div>
 
-        <!-- 2. LOGO CANAL SUPERIOR DERECHA + VIVO -->
         <div class="bug-wrap" id="bug-wrap">
           <div class="bug-box">
             <img id="out-channel-logo" src="" style="display:none;" alt="Canal">
@@ -1143,7 +1317,26 @@
           <div class="bug-live">VIVO</div>
         </div>
 
-        <!-- 3. INTRO DEL PARTIDO — VIDRIO TRANSPARENTE -->
+        <div class="goal-fx-overlay" id="goal-fx-overlay">
+          <div class="goal-fx-card" id="goal-fx-card">
+            <div class="goal-fx-ribbon">¡GOOOOL!</div>
+            <div class="goal-fx-body">
+              <div class="goal-fx-shield-wrap">
+                <img id="out-goal-fx-logo" src="" alt="Escudo Gol">
+              </div>
+              <div class="goal-fx-info">
+                <div class="goal-fx-club" id="out-goal-fx-club">EQUIPO LOCAL</div>
+                <div class="goal-fx-scorer" id="out-goal-fx-scorer"></div>
+              </div>
+              <div class="goal-fx-scorepill">
+                <span id="out-goal-fx-h">0</span>
+                <span style="font-size:30px;opacity:0.7;">-</span>
+                <span id="out-goal-fx-a">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="plate-overlay" id="plate-intro">
           <div class="glass-intro">
             <div class="glass-intro-top">
@@ -1165,7 +1358,6 @@
           </div>
         </div>
 
-        <!-- 4. BANNER ENTRETIEMPO / FINAL -->
         <div class="bottom-plate" id="plate-htft">
           <div class="htft-box">
             <div class="htft-banner-top" id="out-htft-status">FINAL DEL PRIMER TIEMPO</div>
@@ -1191,7 +1383,6 @@
           </div>
         </div>
 
-        <!-- 5. PLACA DE ESTADÍSTICAS -->
         <div class="plate-overlay" id="plate-stats">
           <div class="stats-box">
             <div class="stats-head">
@@ -1209,7 +1400,6 @@
           </div>
         </div>
 
-        <!-- 6. PLACA DE ALINEACIONES (HASTA 30 JUGADORES) -->
         <div class="plate-overlay" id="plate-lineups">
           <div class="lineups-box">
             <div class="lineups-top" id="out-lu-title">ALINEACIONES OFICIALES</div>
@@ -1240,7 +1430,6 @@
           </div>
         </div>
 
-        <!-- 7. PLACA DE ÁRBITROS Y COMENTARISTAS -->
         <div class="bottom-plate" id="plate-officials">
           <div class="officials-box">
             <div class="officials-heading">TERNA ARBITRAL Y EQUIPO DE TRANSMISIÓN</div>
@@ -1248,7 +1437,6 @@
           </div>
         </div>
 
-        <!-- 8. CARRUSEL INFERIOR DE AUSPICIADORES -->
         <div class="sponsors-wrap" id="sponsors-wrap">
           <div class="sponsors-dock">
             <span class="sponsors-tag">AUSPICIA</span>
@@ -1262,7 +1450,6 @@
     </div>
   </section>
 
-  <!-- CONSOLA DE CONTROL -->
   <main class="console-ui">
     <div class="tab-bar">
       <button class="tab-trigger active" onclick="switchTab('pane-live', this)">1. Marcador y Reloj</button>
@@ -1272,7 +1459,6 @@
       <button class="tab-trigger" onclick="switchTab('pane-sponsors', this)">5. Auspiciadores, 2 Celulares y Link OBS</button>
     </div>
 
-    <!-- PESTAÑA 1 -->
     <div class="tab-panel active" id="pane-live">
       <div class="cols-3">
         <div class="box-card">
@@ -1281,6 +1467,11 @@
             <button class="btn-red" onclick="addGoal('home', -1)">-1</button>
             <span class="score-counter" id="lbl-home-score">0</span>
             <button class="btn-green" onclick="addGoal('home', 1)">+1 GOL</button>
+          </div>
+          <div class="inline-group" style="margin-bottom:10px;">
+            <input type="text" id="in-home-scorer" placeholder="Autor gol (opc.)" style="margin:0;flex:1;">
+            <input type="number" id="in-home-goal-min" min="0" max="150" placeholder="Min" title="Minuto del gol (si lo dejas vacío toma el reloj)" style="width:68px;margin:0;text-align:center;">
+            <button class="btn-blue btn-sm" onclick="triggerGoalFx('home')">⚽ Gol TV</button>
           </div>
           <div class="inline-group">
             <label style="margin:0;">Global:</label>
@@ -1342,6 +1533,11 @@
             <span class="score-counter" id="lbl-away-score">0</span>
             <button class="btn-green" onclick="addGoal('away', 1)">+1 GOL</button>
           </div>
+          <div class="inline-group" style="margin-bottom:10px;">
+            <input type="text" id="in-away-scorer" placeholder="Autor gol (opc.)" style="margin:0;flex:1;">
+            <input type="number" id="in-away-goal-min" min="0" max="150" placeholder="Min" title="Minuto del gol (si lo dejas vacío toma el reloj)" style="width:68px;margin:0;text-align:center;">
+            <button class="btn-blue btn-sm" onclick="triggerGoalFx('away')">⚽ Gol TV</button>
+          </div>
           <div class="inline-group">
             <label style="margin:0;">Global:</label>
             <input type="number" id="in-away-agg" value="0" style="width:70px;margin:0;" oninput="applyInputs()">
@@ -1364,9 +1560,40 @@
           <button class="btn-red btn-sm" onclick="showPlate('none')">Ocultar Placas Centrales</button>
         </div>
       </div>
+
+      <div class="box-card" style="margin-top:14px;">
+        <h3>Tanda de Penales</h3>
+        <div class="inline-group" style="margin-bottom:10px;">
+          <label style="margin:0;"><input type="checkbox" id="in-show-pen" onchange="applyInputs()"> Mostrar Marcador de Penales en Pantalla</label>
+          <button class="btn-dark btn-sm" onclick="resetPenalties()">↺ Reiniciar Penales</button>
+        </div>
+        <div class="cols-2">
+          <div style="background:#111827;padding:10px;border-radius:8px;border:1px solid #1e293b;">
+            <div class="inline-group" style="justify-content:space-between;">
+              <strong id="lbl-pen-home-name">Local</strong>
+              <div>
+                <button class="btn-green btn-sm" onclick="addPenalty('home', 1)">✔ Gol</button>
+                <button class="btn-red btn-sm" onclick="addPenalty('home', 0)">✖ Falló</button>
+                <button class="btn-dark btn-sm" onclick="undoPenalty('home')">↩</button>
+              </div>
+            </div>
+            <div id="ui-pen-home-list" class="inline-group" style="margin:4px 0 0;min-height:24px;"></div>
+          </div>
+          <div style="background:#111827;padding:10px;border-radius:8px;border:1px solid #1e293b;">
+            <div class="inline-group" style="justify-content:space-between;">
+              <strong id="lbl-pen-away-name">Visitante</strong>
+              <div>
+                <button class="btn-green btn-sm" onclick="addPenalty('away', 1)">✔ Gol</button>
+                <button class="btn-red btn-sm" onclick="addPenalty('away', 0)">✖ Falló</button>
+                <button class="btn-dark btn-sm" onclick="undoPenalty('away')">↩</button>
+              </div>
+            </div>
+            <div id="ui-pen-away-list" class="inline-group" style="margin:4px 0 0;min-height:24px;"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- PESTAÑA 2 -->
     <div class="tab-panel" id="pane-clubs">
       <div class="cols-3">
         <div class="box-card">
@@ -1414,7 +1641,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 3 -->
     <div class="tab-panel" id="pane-plates">
       <div class="cols-3">
         <div class="box-card">
@@ -1447,7 +1673,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 4 -->
     <div class="tab-panel" id="pane-lineups">
       <div class="cols-3">
         <div class="box-card">
@@ -1520,7 +1745,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 5 -->
     <div class="tab-panel" id="pane-sponsors">
       <div class="cols-3">
         <div class="box-card">
@@ -1540,7 +1764,7 @@
         <div class="box-card">
           <h3>Sincronía entre 2 Celulares (Nube)</h3>
           <p class="help-note">
-            Pega aquí la URL de tu <b>Firebase Realtime Database</b> (o usa el enlace de sala para compartir). Así el cronómetro y los goles avanzan en ambos celulares al mismo tiempo sin que tú toques código.
+            Pega aquí la URL de tu <b>Firebase Realtime Database</b> (o usa el enlace de sala para compartir). Así el cronómetro y los goles avanzan en ambos celulares al mismo tiempo.
           </p>
           <label>URL de Firebase Realtime Database</label>
           <input type="text" id="in-fb-url" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" oninput="applyInputs()">
@@ -1556,7 +1780,7 @@
         <div class="box-card">
           <h3>Enlace Transparente para OBS / vMix</h3>
           <p class="help-note">
-            Abre este archivo en tu navegador, copia el enlace que termina en <b>?overlay=1</b> y pégalo en <b>OBS Studio</b> (Navegador) o <b>vMix</b> (Web Browser) en <b>3840×2160</b> (o <b>1920×1080</b>).
+            Copia el enlace que termina en <b>?overlay=1</b> (incluye el estado sincronizado) y pégalo en <b>OBS Studio</b> (Navegador) o <b>vMix</b> (Web Browser) en <b>3840×2160</b> o <b>1920×1080</b>.
           </p>
           <div class="link-box" id="overlay-link-txt"></div>
           <div class="inline-group">
@@ -1569,7 +1793,6 @@
   </main>
 
 <script>
-// Escudos SVG por defecto para garantizar visualización inmediata sin depender de archivos externos
 const SHIELD_H = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><path d="M10 10 H110 V75 C110 108 60 132 60 132 C60 132 10 108 10 75 Z" fill="#1e293b" stroke="#ffffff" stroke-width="6"/><path d="M35 16 H52 V118 L35 107 Z" fill="#ffffff"/><path d="M68 16 H85 V107 L68 118 Z" fill="#ffffff"/></svg>');
 const SHIELD_A = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><path d="M10 10 H110 V75 C110 108 60 132 60 132 C60 132 10 108 10 75 Z" fill="#1d4ed8" stroke="#facc15" stroke-width="6"/><circle cx="60" cy="65" r="26" fill="#dc2626" stroke="#ffffff" stroke-width="4"/></svg>');
 
@@ -1602,7 +1825,6 @@ let appState = {
   channelLogo: "",
   sbBg: "",
 
-  // Cronómetro basado en marca de tiempo para que el segundo celular calcule exacto
   min: 0,
   sec: 0,
   period: "1T",
@@ -1616,6 +1838,16 @@ let appState = {
   showBug: true,
   showSponsors: true,
   plate: "none",
+
+  showPen: false,
+  penHome: [],
+  penAway: [],
+  goalFxActive: false,
+  goalFxSide: "home",
+  goalFxClub: "",
+  goalFxScorer: "",
+  goalFxTriggeredAt: 0,
+  goalFxMinute: 0,
 
   htftStatus: "FINAL DEL PRIMER TIEMPO",
   htftHomeNotes: "",
@@ -1651,7 +1883,6 @@ let appState = {
   ],
   sponsorSec: 5,
 
-  // Sincronización remota opcional (Firebase Realtime Database REST)
   fbUrl: "",
   roomId: "marcador-espinar-1"
 };
@@ -1676,6 +1907,66 @@ function showNotice(msg) {
 
 function isOverlay() {
   return new URLSearchParams(window.location.search).get("overlay") === "1";
+}
+
+function encodeCompactState() {
+  try {
+    const payload = Object.assign({}, appState);
+    if (payload.homeLogo && payload.homeLogo.startsWith("data:")) payload.homeLogo = "";
+    if (payload.awayLogo && payload.awayLogo.startsWith("data:")) payload.awayLogo = "";
+    if (payload.channelLogo && payload.channelLogo.startsWith("data:")) payload.channelLogo = "";
+    if (payload.sbBg && payload.sbBg.startsWith("data:")) payload.sbBg = "";
+    if (Array.isArray(payload.sponsors)) {
+      payload.sponsors = payload.sponsors.filter(s => s && s.type === "text");
+    }
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  } catch (e) {
+    return "";
+  }
+}
+
+function decodeCompactState(token) {
+  if (!token) return null;
+  try {
+    let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    const json = new TextDecoder().decode(bytes);
+    const parsed = JSON.parse(json);
+    return (parsed && typeof parsed === "object") ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeHashStateToUrl() {
+  const encoded = encodeCompactState();
+  if (!encoded || encoded.length > 180000) return;
+  const nextHash = `#state=${encoded}`;
+  if (window.location.hash !== nextHash) {
+    try {
+      history.replaceState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+    } catch (e) {
+      window.location.hash = nextHash;
+    }
+  }
+}
+
+function readHashStateFromUrl() {
+  const h = window.location.hash || "";
+  const idx = h.indexOf("state=");
+  if (idx === -1) return null;
+  return decodeCompactState(h.slice(idx + 6));
 }
 
 function getCleanFbBaseUrl() {
@@ -1723,7 +2014,7 @@ function syncClockFieldsFromElapsed() {
 function pushCloudState() {
   const endpoint = getCloudEndpoint();
   if (!endpoint) {
-    updateSyncBadge("● Local", false);
+    updateSyncBadge("● Enlace Directo Activo", true);
     return;
   }
   appState.updatedAt = Date.now();
@@ -1738,7 +2029,7 @@ function pushCloudState() {
       updateSyncBadge("● Revisar Nube", false);
     }
   }).catch(() => {
-    updateSyncBadge("● Sin Nube", false);
+    updateSyncBadge("● Enlace Directo Activo", true);
   });
 }
 
@@ -1798,7 +2089,7 @@ function testCloudSync() {
 function startCloudLoop() {
   clearInterval(cloudPollInt);
   if (!getCleanFbBaseUrl()) {
-    updateSyncBadge("● Local", false);
+    updateSyncBadge("● Enlace Directo Activo", true);
     return;
   }
   pullCloudState(false);
@@ -1816,6 +2107,10 @@ function saveAndSync() {
   } catch (e) {
     console.warn("No se pudo guardar en localStorage:", e);
   }
+  if (!isOverlay()) {
+    writeHashStateToUrl();
+    updateRemoteLinkPreview();
+  }
   if (bc) {
     bc.postMessage(appState);
   }
@@ -1825,10 +2120,10 @@ function saveAndSync() {
 }
 
 function loadStore() {
-  // Leer parámetros de consulta si vienen en el enlace (por ejemplo ?room=...)
   const params = new URLSearchParams(window.location.search);
   const urlRoom = params.get("room");
   const urlFb = params.get("fb");
+  const hashState = readHashStateFromUrl();
 
   try {
     const raw = localStorage.getItem(STORE_KEY);
@@ -1837,6 +2132,14 @@ function loadStore() {
     }
   } catch (e) {
     console.warn("Error al leer estado guardado:", e);
+  }
+
+  if (hashState) {
+    const hashStamp = Number(hashState.updatedAt || 0);
+    const localStamp = Number(appState.updatedAt || 0);
+    if (isOverlay() || hashStamp >= localStamp) {
+      appState = Object.assign({}, appState, hashState);
+    }
   }
 
   if (urlRoom) appState.roomId = urlRoom;
@@ -1896,6 +2199,7 @@ function fillInputs() {
   setC("in-show-sb", appState.showSb);
   setC("in-show-bug", appState.showBug);
   setC("in-show-sponsors", appState.showSponsors);
+  setC("in-show-pen", appState.showPen);
 
   setV("in-htft-status", appState.htftStatus);
   setV("in-htft-home-notes", appState.htftHomeNotes);
@@ -1948,6 +2252,7 @@ function applyInputs() {
   appState.showSb = g("in-show-sb").checked;
   appState.showBug = g("in-show-bug").checked;
   appState.showSponsors = g("in-show-sponsors").checked;
+  if (g("in-show-pen")) appState.showPen = g("in-show-pen").checked;
 
   appState.htftStatus = g("in-htft-status").value;
   appState.htftHomeNotes = g("in-htft-home-notes").value;
@@ -1971,7 +2276,6 @@ function applyInputs() {
   if (g("in-fb-url")) appState.fbUrl = g("in-fb-url").value.trim();
   if (g("in-room-id")) appState.roomId = g("in-room-id").value.trim() || "marcador-espinar-1";
 
-  updateRemoteLinkPreview();
   paintStage();
   saveAndSync();
 
@@ -2054,7 +2358,70 @@ function paintStage() {
   document.getElementById("bug-wrap").classList.toggle("is-hidden", !appState.showBug);
   document.getElementById("sponsors-wrap").classList.toggle("is-hidden", !appState.showSponsors);
 
-  // Intro Vidrio
+  const penWrap = document.getElementById("pen-wrap");
+  if (penWrap) {
+    penWrap.classList.toggle("active", Boolean(appState.showPen));
+    const pH = Array.isArray(appState.penHome) ? appState.penHome : [];
+    const pA = Array.isArray(appState.penAway) ? appState.penAway : [];
+    const hGoals = pH.filter(x => x === 1).length;
+    const aGoals = pA.filter(x => x === 1).length;
+
+    document.getElementById("out-pen-summary").textContent = `${hGoals} - ${aGoals}`;
+    document.getElementById("out-pen-home-abbr").textContent = appState.homeAbbr || "LOC";
+    document.getElementById("out-pen-away-abbr").textContent = appState.awayAbbr || "VIS";
+    document.getElementById("out-pen-home-total").textContent = hGoals;
+    document.getElementById("out-pen-away-total").textContent = aGoals;
+
+    const renderDots = (arr) => {
+      const slots = Math.max(5, arr.length);
+      let out = "";
+      for (let i = 0; i < slots; i++) {
+        if (i < arr.length) {
+          out += arr[i] === 1
+            ? `<div class="pen-dot scored">✔</div>`
+            : `<div class="pen-dot missed">✖</div>`;
+        } else {
+          out += `<div class="pen-dot"></div>`;
+        }
+      }
+      return out;
+    };
+    document.getElementById("out-pen-home-dots").innerHTML = renderDots(pH);
+    document.getElementById("out-pen-away-dots").innerHTML = renderDots(pA);
+
+    const lblPH = document.getElementById("lbl-pen-home-name");
+    if (lblPH) {
+      lblPH.textContent = `${appState.homeAbbr || "LOC"} (${hGoals})`;
+      document.getElementById("lbl-pen-away-name").textContent = `${appState.awayAbbr || "VIS"} (${aGoals})`;
+      const renderChips = (arr) => arr.length
+        ? arr.map((v, idx) => `<span style="padding:2px 7px;border-radius:4px;font-size:0.75rem;font-weight:800;background:${v === 1 ? '#16a34a' : '#dc2626'};color:#fff;">#${idx + 1} ${v === 1 ? '✔' : '✖'}</span>`).join("")
+        : `<span style="font-size:0.76rem;color:#64748b;">Sin cobros aún</span>`;
+      document.getElementById("ui-pen-home-list").innerHTML = renderChips(pH);
+      document.getElementById("ui-pen-away-list").innerHTML = renderChips(pA);
+    }
+  }
+
+  const gfxOverlay = document.getElementById("goal-fx-overlay");
+  if (gfxOverlay) {
+    const isFresh = appState.goalFxActive && (Date.now() - (appState.goalFxTriggeredAt || 0) < 5500);
+    gfxOverlay.classList.toggle("active", isFresh);
+    if (isFresh) {
+      const isHome = appState.goalFxSide === "home";
+      document.getElementById("out-goal-fx-logo").src = isHome ? (appState.homeLogo || SHIELD_H) : (appState.awayLogo || SHIELD_A);
+      document.getElementById("out-goal-fx-club").textContent = isHome ? appState.homeName : appState.awayName;
+      const scorerEl = document.getElementById("out-goal-fx-scorer");
+      const liveMin = Math.floor(computeElapsedSecondsNow() / 60);
+      const exactMin = (typeof appState.goalFxMinute === "number" && !Number.isNaN(appState.goalFxMinute))
+        ? appState.goalFxMinute
+        : liveMin;
+      const minStr = `${exactMin}'`;
+      scorerEl.textContent = appState.goalFxScorer ? `⚽ ${appState.goalFxScorer} (${minStr})` : `⚽ MINUTO ${minStr}`;
+      document.getElementById("out-goal-fx-h").textContent = appState.homeScore;
+      document.getElementById("out-goal-fx-a").textContent = appState.awayScore;
+      document.getElementById("goal-fx-card").style.borderColor = isHome ? appState.homeColor : appState.awayColor;
+    }
+  }
+
   document.getElementById("out-intro-tournament").textContent = appState.tournament;
   document.getElementById("out-intro-phase").textContent = appState.phase;
   document.getElementById("out-intro-home-logo").src = appState.homeLogo || SHIELD_H;
@@ -2063,7 +2430,6 @@ function paintStage() {
   document.getElementById("out-intro-away-name").textContent = appState.awayName;
   document.getElementById("out-intro-venue").textContent = `🏟️ ${appState.venue}${appState.datetime ? " • " + appState.datetime : ""}`;
 
-  // Banner Entretiempo / Final
   document.getElementById("out-htft-status").textContent = appState.htftStatus;
   document.getElementById("out-htft-home-logo").src = appState.homeLogo || SHIELD_H;
   document.getElementById("out-htft-away-logo").src = appState.awayLogo || SHIELD_A;
@@ -2074,7 +2440,6 @@ function paintStage() {
   document.getElementById("out-htft-home-notes").textContent = appState.htftHomeNotes;
   document.getElementById("out-htft-away-notes").textContent = appState.htftAwayNotes;
 
-  // Estadísticas
   document.getElementById("out-stats-home-logo").src = appState.homeLogo || SHIELD_H;
   document.getElementById("out-stats-away-logo").src = appState.awayLogo || SHIELD_A;
   document.getElementById("out-stats-home-abbr").textContent = appState.homeAbbr;
@@ -2100,7 +2465,6 @@ function paintStage() {
     `;
   }).join("");
 
-  // Alineaciones
   document.getElementById("out-lu-title").textContent = `ALINEACIONES OFICIALES • ${appState.tournament}`;
   document.getElementById("out-lu-home-logo").src = appState.homeLogo || SHIELD_H;
   document.getElementById("out-lu-away-logo").src = appState.awayLogo || SHIELD_A;
@@ -2113,7 +2477,6 @@ function paintStage() {
   document.getElementById("out-lu-home-dt").textContent = `DT: ${appState.luHDt}`;
   document.getElementById("out-lu-away-dt").textContent = `DT: ${appState.luADt}`;
 
-  // Árbitros y Prensa
   document.getElementById("out-officials-grid").innerHTML = `
     <div class="official-row"><span class="official-role">Árbitro Principal</span><span class="official-val">${appState.refMain}</span></div>
     <div class="official-row"><span class="official-role">Narración / Relato</span><span class="official-val">${appState.narrator}</span></div>
@@ -2139,9 +2502,72 @@ function paintStage() {
   }
 }
 
+let goalFxHideTimeout = null;
+
+function triggerGoalFx(side) {
+  syncClockFieldsFromElapsed();
+  const inp = document.getElementById(side === "home" ? "in-home-scorer" : "in-away-scorer");
+  const minInp = document.getElementById(side === "home" ? "in-home-goal-min" : "in-away-goal-min");
+  const clockMinInp = document.getElementById("in-min");
+  const scorerName = inp ? inp.value.trim() : "";
+
+  let chosenMin = Math.floor(computeElapsedSecondsNow() / 60);
+  if (minInp && minInp.value !== "") {
+    chosenMin = Math.max(0, parseInt(minInp.value, 10) || 0);
+  } else if (!appState.running && clockMinInp && clockMinInp.value !== "") {
+    chosenMin = Math.max(0, parseInt(clockMinInp.value, 10) || 0);
+  }
+
+  appState.goalFxSide = side;
+  appState.goalFxScorer = scorerName;
+  appState.goalFxMinute = chosenMin;
+  appState.goalFxActive = true;
+  appState.goalFxTriggeredAt = Date.now();
+  if (inp) inp.value = "";
+  if (minInp) minInp.value = "";
+  paintStage();
+  saveAndSync();
+  clearTimeout(goalFxHideTimeout);
+  goalFxHideTimeout = setTimeout(() => {
+    appState.goalFxActive = false;
+    paintStage();
+    saveAndSync();
+  }, 5500);
+}
+
 function addGoal(side, delta) {
   if (side === "home") appState.homeScore = Math.max(0, appState.homeScore + delta);
   else appState.awayScore = Math.max(0, appState.awayScore + delta);
+  if (delta > 0) {
+    triggerGoalFx(side);
+  } else {
+    paintStage();
+    saveAndSync();
+  }
+}
+
+function addPenalty(side, val) {
+  if (!Array.isArray(appState.penHome)) appState.penHome = [];
+  if (!Array.isArray(appState.penAway)) appState.penAway = [];
+  if (side === "home") appState.penHome.push(val);
+  else appState.penAway.push(val);
+  appState.showPen = true;
+  const chk = document.getElementById("in-show-pen");
+  if (chk) chk.checked = true;
+  paintStage();
+  saveAndSync();
+}
+
+function undoPenalty(side) {
+  if (side === "home" && Array.isArray(appState.penHome)) appState.penHome.pop();
+  if (side === "away" && Array.isArray(appState.penAway)) appState.penAway.pop();
+  paintStage();
+  saveAndSync();
+}
+
+function resetPenalties() {
+  appState.penHome = [];
+  appState.penAway = [];
   paintStage();
   saveAndSync();
 }
@@ -2356,14 +2782,16 @@ function fitStage() {
 }
 
 function getOverlayLink() {
-  const base = window.location.href.split("?")[0];
+  const base = window.location.href.split("#")[0].split("?")[0];
   const room = encodeURIComponent(getSafeRoomSlug());
   const fb = encodeURIComponent(getCleanFbBaseUrl());
-  return fb ? `${base}?overlay=1&room=${room}&fb=${fb}` : `${base}?overlay=1`;
+  const encoded = encodeCompactState();
+  const query = fb ? `?overlay=1&room=${room}&fb=${fb}` : `?overlay=1`;
+  return encoded ? `${base}${query}#state=${encoded}` : `${base}${query}`;
 }
 
 function getRemoteControlLink() {
-  const base = window.location.href.split("?")[0];
+  const base = window.location.href.split("#")[0].split("?")[0];
   const room = encodeURIComponent(getSafeRoomSlug());
   const fb = encodeURIComponent(getCleanFbBaseUrl());
   if (fb) return `${base}?room=${room}&fb=${fb}`;
@@ -2428,12 +2856,12 @@ function downloadStandaloneHtml() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "index.html";
+    link.download = "suite-grafica-deportiva-4k.html";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showNotice("Descargando index.html listo para subir a GitHub");
+    showNotice("Descargando suite-grafica-deportiva-4k.html");
   } catch (e) {
     showNotice("No se pudo iniciar la descarga");
   }
@@ -2451,6 +2879,7 @@ if (bc) {
     }
   };
 }
+
 window.addEventListener("storage", (e) => {
   if (e.key === STORE_KEY && e.newValue) {
     try {
@@ -2464,6 +2893,22 @@ window.addEventListener("storage", (e) => {
   }
 });
 
+window.addEventListener("hashchange", () => {
+  const hashState = readHashStateFromUrl();
+  if (!hashState) return;
+  isApplyingRemote = true;
+  appState = Object.assign({}, appState, hashState);
+  syncClockFieldsFromElapsed();
+  if (!isOverlay()) {
+    fillInputs();
+    renderStatsEditor();
+    renderSponsorTags();
+  }
+  paintStage();
+  renderSponsorSlide();
+  isApplyingRemote = false;
+});
+
 window.addEventListener("resize", fitStage);
 window.addEventListener("DOMContentLoaded", () => {
   loadStore();
@@ -2473,6 +2918,7 @@ window.addEventListener("DOMContentLoaded", () => {
     renderStatsEditor();
     fillInputs();
     renderSponsorTags();
+    writeHashStateToUrl();
     updateRemoteLinkPreview();
   }
   paintStage();
@@ -2482,6 +2928,63 @@ window.addEventListener("DOMContentLoaded", () => {
   startCloudLoop();
   fitStage();
 });
+
+function getVmixBaseUrl() {
+  const host = (window.location && window.location.hostname && window.location.hostname !== "")
+    ? window.location.hostname
+    : "127.0.0.1";
+  const targetHost = (host === "localhost") ? "127.0.0.1" : host;
+  return `http://${targetHost}:8088/api/`;
+}
+
+function sendVmixCommand(fnName, params = {}) {
+  const url = new URL(getVmixBaseUrl());
+  url.searchParams.set("Function", fnName);
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null) {
+      url.searchParams.set(k, String(v));
+    }
+  });
+  fetch(url.toString(), { mode: "no-cors", cache: "no-store" }).catch(() => {});
+}
+
+function vmixInput1ToOverlay1() {
+  sendVmixCommand("OverlayInput1In", { Input: 1 });
+}
+
+function vmixInput1OutOverlay1() {
+  sendVmixCommand("OverlayInput1Out", { Input: 1 });
+}
+
+function vmixRefreshInput1() {
+  sendVmixCommand("BrowserRestart", { Input: 1 });
+}
+
+(function hookVmixDirectApi() {
+  if (typeof showPlate === "function" && !showPlate._vmixHooked) {
+    const origShowPlate = showPlate;
+    showPlate = function(name) {
+      const res = origShowPlate.apply(this, arguments);
+      if (typeof appState !== "undefined") {
+        if (appState.plate && appState.plate !== "none") {
+          vmixInput1ToOverlay1();
+        }
+      }
+      return res;
+    };
+    showPlate._vmixHooked = true;
+  }
+
+  if (typeof triggerGoalFx === "function" && !triggerGoalFx._vmixHooked) {
+    const origGoalFx = triggerGoalFx;
+    triggerGoalFx = function() {
+      const res = origGoalFx.apply(this, arguments);
+      vmixInput1ToOverlay1();
+      return res;
+    };
+    triggerGoalFx._vmixHooked = true;
+  }
+})();
 </script>
 </body>
 </html>
