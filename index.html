@@ -809,7 +809,15 @@
     text-align: center;
     transition: opacity 0.4s ease, transform 0.4s ease;
   }
-  .sponsors-slide.anim-out { opacity: 0; transform: translateY(10px) scale(0.96); }
+  .sponsors-slide {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .sponsors-slide.anim-out { opacity: 0; transform: translateY(6px); }
   .sponsors-slide img { max-height: 82px; max-width: 680px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.5)); }
   .sponsors-slide span {
     color: #fff; font-size: 34px; font-weight: 900; letter-spacing: 1.5px;
@@ -1956,7 +1964,7 @@ let appState = {
   roomId: "marcador-espinar-1"
 };
 
-let clockInt = null, cloudPollInt = null, sponsorInt = null, spIdx = 0;
+let clockInt = null, cloudPollInt = null, sponsorInt = null, spIdx = 0, spSwapTimer = null, lastSponsorKey = "";
 let toastTimer = null, isApplyingRemote = false, goalFxHideTimeout = null;
 
 function showNotice(msg) {
@@ -2203,7 +2211,19 @@ function pullCloudState(showToast) {
       if (!remoteData || typeof remoteData !== "object") return;
       if ((remoteData.updatedAt || 0) >= (appState.updatedAt || 0)) {
         isApplyingRemote = true;
-        appState = Object.assign({}, appState, remoteData);
+        const merged = Object.assign({}, appState, remoteData);
+        IMAGE_PROPS.forEach(k => {
+          if (!remoteData[k] && appState[k]) merged[k] = appState[k];
+        });
+        if (Array.isArray(appState.sponsors) && appState.sponsors.some(s => s && s.type === "img")) {
+          const remoteImgs = Array.isArray(remoteData.sponsors) ? remoteData.sponsors.filter(s => s && s.type === "img") : [];
+          if (!remoteImgs.length) {
+            const localImgs = appState.sponsors.filter(s => s && s.type === "img");
+            const remoteTexts = Array.isArray(remoteData.sponsors) ? remoteData.sponsors.filter(s => s && s.type === "text") : [];
+            merged.sponsors = localImgs.concat(remoteTexts);
+          }
+        }
+        appState = merged;
         syncClockFieldsFromElapsed();
         try { localStorage.setItem(STORE_KEY, JSON.stringify(appState)); } catch (e) {}
         if (!isOverlay()) { fillInputs(); renderStatsEditor(); renderSponsorTags(); updateDisciplineUI(); }
@@ -2226,7 +2246,7 @@ function startCloudLoop() {
 }
 
 /* ==================== PERSISTENCIA AUTOMÁTICA DE IMÁGENES (IndexedDB) ==================== */
-const IDB_NAME = "marcador_4k_assets_v15";
+const IDB_NAME = "marcador_4k_assets_v16";
 const IDB_STORE = "assets";
 const IMAGE_PROPS = ["homeLogo", "awayLogo", "channelLogo", "sbBg", "vbALogo", "vbBLogo"];
 let idbReadyPromise = null;
@@ -2293,25 +2313,22 @@ async function restoreAssetsFromIDB() {
   for (const prop of IMAGE_PROPS) {
     const saved = await idbGetAsset("prop_" + prop);
     if (typeof saved === "string" && saved.length > 0) {
-      if (!appState[prop] || appState[prop] === SHIELD_H || appState[prop] === SHIELD_A || appState[prop] !== saved) {
-        appState[prop] = saved;
-        restored = true;
-      }
+      appState[prop] = saved;
+      restored = true;
     }
   }
   const savedImgSponsors = await idbGetAsset("sponsors_img");
   if (Array.isArray(savedImgSponsors) && savedImgSponsors.length > 0) {
     const existing = Array.isArray(appState.sponsors) ? appState.sponsors : [];
-    const hasImg = existing.some(s => s && s.type === "img");
-    if (!hasImg) {
-      appState.sponsors = savedImgSponsors.concat(existing);
-      restored = true;
-    }
+    const textsOnly = existing.filter(s => s && s.type === "text");
+    appState.sponsors = savedImgSponsors.concat(textsOnly);
+    restored = true;
   }
   if (restored) {
+    lastSponsorKey = "";
     paintStage();
     renderSponsorTags();
-    renderSponsorSlide();
+    renderSponsorSlide(false);
   }
 }
 
@@ -2837,28 +2854,45 @@ function renderSponsorTags() {
       <button class="btn-red btn-sm" style="padding:2px 6px;" onclick="removeSponsorItem(${i})">✕</button>
     </span>`).join("");
 }
-function renderSponsorSlide() {
+function renderSponsorSlide(forceAnimate = false) {
   const slide = document.getElementById("out-sponsor-slide");
   if (!slide) return;
-  if (!appState.sponsors.length) {
+  const list = Array.isArray(appState.sponsors) ? appState.sponsors : [];
+  if (!list.length) {
+    const emptyKey = `empty|${appState.sponsorFont}|${appState.sponsorColor}`;
+    if (emptyKey === lastSponsorKey && !forceAnimate) return;
+    lastSponsorKey = emptyKey;
     slide.innerHTML = `<span style="font-family:${appState.sponsorFont};color:${appState.sponsorColor}">TU AUSPICIO AQUÍ</span>`;
+    slide.classList.remove("anim-out");
     return;
   }
-  const cur = appState.sponsors[spIdx % appState.sponsors.length];
-  slide.classList.add("anim-out");
-  setTimeout(() => {
+  const cur = list[spIdx % list.length];
+  const key = `${spIdx % list.length}|${cur.type}|${cur.val}|${appState.sponsorFont}|${appState.sponsorColor}`;
+  if (key === lastSponsorKey && !forceAnimate) return;
+  lastSponsorKey = key;
+
+  clearTimeout(spSwapTimer);
+  if (!forceAnimate && !slide.innerHTML.trim()) {
     slide.innerHTML = cur.type === "img"
       ? `<img src="${cur.val}" alt="Auspicio">`
       : `<span style="font-family:${appState.sponsorFont};color:${appState.sponsorColor}">${cur.val}</span>`;
     slide.classList.remove("anim-out");
-  }, 200);
+    return;
+  }
+  slide.classList.add("anim-out");
+  spSwapTimer = setTimeout(() => {
+    slide.innerHTML = cur.type === "img"
+      ? `<img src="${cur.val}" alt="Auspicio">`
+      : `<span style="font-family:${appState.sponsorFont};color:${appState.sponsorColor}">${cur.val}</span>`;
+    slide.classList.remove("anim-out");
+  }, 320);
 }
 function startSponsorLoop() {
   const secInp = document.getElementById("in-sponsor-sec");
   if (secInp) appState.sponsorSec = Math.max(2, parseInt(secInp.value, 10) || 5);
   clearInterval(sponsorInt);
   sponsorInt = setInterval(() => {
-    if (appState.sponsors.length > 1) { spIdx = (spIdx + 1) % appState.sponsors.length; renderSponsorSlide(); }
+    if (appState.sponsors.length > 1) { spIdx = (spIdx + 1) % appState.sponsors.length; renderSponsorSlide(true); }
   }, appState.sponsorSec * 1000);
   if (!isApplyingRemote) saveAndSync();
 }
@@ -2911,7 +2945,7 @@ function downloadStandaloneHtml() {
   const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = "suite-grafica-deportiva-4k-v15.html";
+  const a = document.createElement("a"); a.href = url; a.download = "suite-grafica-deportiva-4k-v16.html";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
