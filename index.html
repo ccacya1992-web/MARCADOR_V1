@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Gráfica Deportiva Live 4K — Consola Broadcast</title>
+<title>Suite Gráfica Deportiva Live 4K v4 — Fútbol, Vóley y Eventos</title>
 <style>
   :root {
     --bg-main: #090d16;
@@ -58,6 +58,7 @@
     background: transparent !important;
   }
 
+  /* TOP BAR */
   .top-bar {
     background: linear-gradient(90deg, #0d1320 0%, #151e30 50%, #0d1320 100%);
     border-bottom: 1px solid var(--border-subtle);
@@ -72,9 +73,10 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
   }
   .brand-title {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     font-weight: 900;
     letter-spacing: 0.6px;
     text-transform: uppercase;
@@ -88,6 +90,39 @@
     border-radius: 4px;
     letter-spacing: 0.8px;
   }
+  .mode-switcher {
+    display: inline-flex;
+    background: #0a0f1a;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .mode-btn {
+    background: transparent;
+    color: #94a3b8;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, #ef233c, #b91c1c);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(239, 35, 60, 0.45);
+  }
+  .mode-btn.active.mode-volley {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+  }
+  .mode-btn.active.mode-event {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    box-shadow: 0 2px 10px rgba(217, 119, 6, 0.45);
+  }
+
   .sync-pill {
     display: inline-flex;
     align-items: center;
@@ -124,19 +159,20 @@
     justify-content: center;
     gap: 6px;
   }
-  button:active {
-    transform: scale(0.97);
-  }
+  button:active { transform: scale(0.97); }
   .btn-green { background: #16a34a; color: #fff; }
   .btn-green:hover { background: #15803d; }
   .btn-blue { background: #2563eb; color: #fff; }
   .btn-blue:hover { background: #1d4ed8; }
   .btn-red { background: #dc2626; color: #fff; }
   .btn-red:hover { background: #b91c1c; }
+  .btn-gold { background: #d97706; color: #fff; }
+  .btn-gold:hover { background: #b45309; }
   .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
   .btn-dark:hover { background: #2d3b52; }
   .btn-sm { padding: 5px 10px; font-size: 0.77rem; }
 
+  /* VIEWER */
   .viewer-section {
     background: radial-gradient(circle at top, #1b263b 0%, #090d16 75%);
     padding: 16px 20px 20px;
@@ -202,6 +238,7 @@
     overflow: hidden;
   }
 
+  /* ==================== FÚTBOL: MARCADOR NORMAL ==================== */
   .sb-wrap {
     position: absolute;
     top: 42px;
@@ -209,13 +246,13 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition: opacity 0.25s ease, transform 0.25s ease;
   }
   .sb-wrap.is-hidden {
     opacity: 0;
     transform: translateY(-28px);
+    pointer-events: none;
   }
-
   .sb-league-pill {
     display: inline-flex;
     align-items: center;
@@ -228,277 +265,319 @@
     border-radius: 7px 7px 0 0;
     box-shadow: 0 4px 14px rgba(0,0,0,0.55);
   }
-  .sb-league-pill img {
-    height: 28px;
-    max-width: 150px;
-    object-fit: contain;
-  }
+  .sb-league-pill img { height: 28px; max-width: 150px; object-fit: contain; }
   .sb-league-pill span {
-    color: #fff;
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
+    color: #fff; font-size: 16px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase;
   }
-
-  .sb-row {
-    display: flex;
-    align-items: stretch;
-    height: 70px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.68);
-  }
+  .sb-row { display: flex; align-items: stretch; height: 70px; box-shadow: 0 12px 30px rgba(0,0,0,0.68); }
   .sb-teams-panel {
-    display: flex;
-    align-items: stretch;
-    background-color: #111622;
-    background-size: cover;
-    background-position: center;
-    border-top: 4px solid var(--red-bright);
-    border-bottom: 2px solid rgba(255,255,255,0.22);
+    display: flex; align-items: stretch; background-color: #111622;
+    background-size: cover; background-position: center;
+    border-top: 4px solid var(--red-bright); border-bottom: 2px solid rgba(255,255,255,0.22);
     position: relative;
   }
   .sb-teams-panel::after {
-    content: "";
-    position: absolute;
-    top: -4px;
-    right: 0;
-    width: 34%;
-    height: 4px;
-    background: var(--blue-tv);
+    content: ""; position: absolute; top: -4px; right: 0; width: 34%; height: 4px; background: var(--blue-tv);
   }
-  .sb-club {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 18px;
-    min-width: 215px;
-  }
-  .sb-club.away {
-    justify-content: flex-end;
-  }
-  .sb-stripe {
-    width: 7px;
-    height: 42px;
-    border-radius: 2px;
-    flex-shrink: 0;
-  }
-  .sb-shield {
-    width: 46px;
-    height: 46px;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.75));
-  }
-  .sb-code {
-    color: #fff;
-    font-size: 32px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    text-shadow: 0 2px 5px rgba(0,0,0,0.85);
-  }
-  .sb-agg-val {
-    color: #cbd5e1;
-    font-size: 25px;
-    font-weight: 800;
-  }
-  .sb-cards {
-    display: flex;
-    gap: 3px;
-  }
-  .sb-red-card {
-    width: 10px;
-    height: 15px;
-    background: #ef4444;
-    border: 1px solid #fff;
-    border-radius: 1px;
-  }
-
+  .sb-club { display: flex; align-items: center; gap: 12px; padding: 0 18px; min-width: 215px; }
+  .sb-club.away { justify-content: flex-end; }
+  .sb-stripe { width: 7px; height: 42px; border-radius: 2px; flex-shrink: 0; }
+  .sb-shield { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.75)); }
+  .sb-code { color: #fff; font-size: 32px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 2px 5px rgba(0,0,0,0.85); }
+  .sb-agg-val { color: #cbd5e1; font-size: 25px; font-weight: 800; }
+  .sb-cards { display: flex; gap: 3px; }
+  .sb-red-card { width: 10px; height: 15px; background: #ef4444; border: 1px solid #fff; border-radius: 1px; }
   .sb-score-center {
     background: linear-gradient(180deg, #ef233c 0%, #b91c1c 100%);
-    padding: 0 22px;
-    min-width: 138px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
+    padding: 0 22px; min-width: 138px;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
   }
-  .sb-goal-txt {
-    color: #fff;
-    font-size: 40px;
-    font-weight: 900;
-    line-height: 1;
-    min-width: 28px;
-    text-align: center;
-  }
-  .sb-sep-bar {
-    width: 3px;
-    height: 38px;
-    background: rgba(255,255,255,0.88);
-    border-radius: 2px;
-  }
-
+  .sb-goal-txt { color: #fff; font-size: 40px; font-weight: 900; line-height: 1; min-width: 28px; text-align: center; }
+  .sb-sep-bar { width: 3px; height: 38px; background: rgba(255,255,255,0.88); border-radius: 2px; }
   .sb-clock-panel {
-    margin-left: 10px;
-    background: #05080f;
-    border: 2px solid rgba(255,255,255,0.88);
-    padding: 0 22px;
-    min-width: 172px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+    margin-left: 10px; background: #05080f; border: 2px solid rgba(255,255,255,0.88);
+    padding: 0 22px; min-width: 172px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
   }
   .sb-period-badge {
-    background: var(--red-bright);
-    color: #fff;
-    font-size: 16px;
-    font-weight: 900;
-    padding: 3px 8px;
-    border-radius: 3px;
-    letter-spacing: 0.5px;
+    background: var(--red-bright); color: #fff; font-size: 16px; font-weight: 900;
+    padding: 3px 8px; border-radius: 3px; letter-spacing: 0.5px;
   }
   .sb-timer-txt {
-    color: #fff;
-    font-size: 34px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 1px;
+    color: #fff; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px;
   }
   .sb-added-badge {
-    background: #16a34a;
-    color: #fff;
-    font-size: 24px;
-    font-weight: 900;
-    padding: 0 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-top: 2px solid #fff;
-    border-right: 2px solid #fff;
-    border-bottom: 2px solid #fff;
+    background: #16a34a; color: #fff; font-size: 24px; font-weight: 900; padding: 0 12px;
+    display: flex; align-items: center; justify-content: center;
+    border-top: 2px solid #fff; border-right: 2px solid #fff; border-bottom: 2px solid #fff;
   }
 
-  .pen-wrap {
-    margin-top: 8px;
-    background: rgba(9, 13, 22, 0.94);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-left: 5px solid var(--gold-tv);
-    border-radius: 8px;
-    padding: 8px 16px;
+  /* ==================== FÚTBOL: PENALES INDEPENDIENTE (REEMPLAZA AL MARCADOR) ==================== */
+  .pen-standalone {
+    position: absolute;
+    top: 42px;
+    left: 54px;
+    min-width: 580px;
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.96) 0%, rgba(19, 28, 46, 0.95) 100%);
+    backdrop-filter: blur(16px);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top: 4px solid var(--gold-tv);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
     display: none;
     flex-direction: column;
-    gap: 6px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
-    min-width: 460px;
+    z-index: 30;
   }
-  .pen-wrap.active {
+  .pen-standalone.active {
     display: flex;
   }
-  .pen-header {
+  .pen-st-header {
+    background: linear-gradient(90deg, #b91c1c 0%, #0f172a 50%, #1d4ed8 100%);
+    padding: 8px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
   }
-  .pen-title {
+  .pen-st-title {
     color: var(--gold-tv);
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 900;
-    letter-spacing: 1.5px;
+    letter-spacing: 2px;
     text-transform: uppercase;
   }
-  .pen-score-summary {
-    color: #fff;
-    font-size: 15px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
+  .pen-st-match-pill {
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 800;
+    background: rgba(0,0,0,0.45);
+    padding: 3px 10px;
+    border-radius: 99px;
   }
-  .pen-row {
+  .pen-st-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
   }
-  .pen-team-lbl {
+  .pen-st-row:last-child { border-bottom: none; }
+  .pen-st-logo {
+    width: 48px; height: 48px; object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.75));
+    flex-shrink: 0;
+  }
+  .pen-st-name {
     color: #fff;
-    font-size: 17px;
+    font-size: 22px;
     font-weight: 900;
-    min-width: 58px;
-    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    min-width: 190px;
+    max-width: 240px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .pen-dots {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 8px;
+    flex-wrap: nowrap;
+    flex: 1;
   }
   .pen-dot {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.35);
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.4);
     background: rgba(255, 255, 255, 0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 900; color: #fff;
+    flex-shrink: 0;
+  }
+  .pen-dot.scored {
+    background: #16a34a; border-color: #86efac;
+    box-shadow: 0 0 10px rgba(22, 163, 74, 0.8);
+  }
+  .pen-dot.missed {
+    background: #dc2626; border-color: #fca5a5;
+    box-shadow: 0 0 10px rgba(220, 38, 38, 0.8);
+  }
+  .pen-st-total {
+    background: #facc15;
+    color: #090d16;
+    font-size: 30px;
+    font-weight: 900;
+    min-width: 48px;
+    height: 44px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
-    font-weight: 900;
-    color: #fff;
-  }
-  .pen-dot.scored {
-    background: #16a34a;
-    border-color: #86efac;
-    box-shadow: 0 0 8px rgba(22, 163, 74, 0.7);
-  }
-  .pen-dot.missed {
-    background: #dc2626;
-    border-color: #fca5a5;
-    box-shadow: 0 0 8px rgba(220, 38, 38, 0.7);
-  }
-  .pen-total {
-    color: #fde047;
-    font-size: 20px;
-    font-weight: 900;
-    min-width: 24px;
-    text-align: right;
+    margin-left: 8px;
   }
 
-  .goal-fx-overlay {
+  /* ==================== VÓLEY: MARCADOR VERTICAL INDEPENDIENTE ==================== */
+  .vb-wrap {
     position: absolute;
     top: 42px;
     left: 54px;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(-16px) scale(0.96);
-    transform-origin: top left;
-    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    z-index: 40;
-  }
-  .goal-fx-overlay.active {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  .goal-fx-card {
-    width: 900px;
+    min-width: 430px;
+    background: linear-gradient(135deg, rgba(10, 15, 28, 0.96) 0%, rgba(20, 30, 50, 0.94) 100%);
+    backdrop-filter: blur(14px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 12px;
     overflow: hidden;
-    background: linear-gradient(135deg, rgba(11, 16, 28, 0.97) 0%, rgba(24, 34, 56, 0.96) 100%);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.72);
+    display: none;
+    flex-direction: column;
+    z-index: 25;
+  }
+  .vb-wrap.active { display: flex; }
+  .vb-header {
+    background: linear-gradient(90deg, #1d4ed8 0%, #0f172a 60%, #dc2626 100%);
+    padding: 6px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .vb-title {
+    color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .vb-set-badge {
+    background: #facc15; color: #090d16; font-size: 13px; font-weight: 900;
+    padding: 2px 10px; border-radius: 4px; text-transform: uppercase;
+  }
+  .vb-row {
+    display: grid;
+    grid-template-columns: 8px 50px 1fr 58px 74px;
+    align-items: center;
+    height: 62px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .vb-row:last-child { border-bottom: none; }
+  .vb-stripe { height: 100%; width: 8px; }
+  .vb-logo {
+    width: 42px; height: 42px; object-fit: contain; margin: 0 auto;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
+  }
+  .vb-team-info {
+    display: flex; align-items: center; gap: 8px; padding: 0 10px; min-width: 0;
+  }
+  .vb-name {
+    color: #fff; font-size: 24px; font-weight: 900; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .vb-serve-dot {
+    width: 12px; height: 12px; border-radius: 50%; background: #facc15;
+    box-shadow: 0 0 8px #facc15; flex-shrink: 0; opacity: 0;
+  }
+  .vb-serve-dot.active { opacity: 1; }
+  .vb-sets-cell {
+    background: rgba(255,255,255,0.1);
+    height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-left: 1px solid rgba(255,255,255,0.15);
+  }
+  .vb-sets-val { color: #fde047; font-size: 28px; font-weight: 900; line-height: 1; }
+  .vb-sets-lbl { color: #94a3b8; font-size: 9px; font-weight: 800; letter-spacing: 0.8px; }
+  .vb-pts-cell {
+    background: linear-gradient(180deg, #ef233c 0%, #b91c1c 100%);
+    height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 36px; font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==================== VÓLEY: RACHA EN ZIGZAG TRANSPARENTE (DEBAJO DEL LOGO DEL CANAL) ==================== */
+  .racha-wrap {
+    position: absolute;
+    top: 142px;
+    right: 54px;
+    width: 266px;
+    background: linear-gradient(160deg, rgba(10, 15, 28, 0.84) 0%, rgba(17, 25, 44, 0.78) 100%) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.36);
+    border-radius: 14px;
+    padding: 10px 12px 12px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    display: none;
+    flex-direction: column;
+    z-index: 24;
+  }
+  .racha-wrap.active { display: flex; }
+  .racha-header {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #facc15;
+    text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.85);
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    padding-bottom: 4px;
+  }
+  .racha-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .racha-team-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+  }
+  .racha-team-logo {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.95));
+  }
+  .racha-team-lbl {
+    font-size: 12px;
+    font-weight: 900;
+    color: #ffffff;
+    text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .racha-svg-box {
+    width: 100%;
+    height: 360px;
+    display: block;
+  }
+
+  /* ==================== GOAL FX (TAPA TODO EL MARCADOR ARRIBA CON MINUTO) ==================== */
+  .goal-fx-overlay {
+    position: absolute;
+    top: 42px; left: 54px;
+    pointer-events: none; opacity: 0;
+    transform: translateY(-18px) scale(0.96);
+    transform-origin: top left;
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 45;
+  }
+  .goal-fx-overlay.active { opacity: 1; transform: translateY(0) scale(1); }
+  .goal-fx-card {
+    min-width: 820px; width: max-content; max-width: 1120px;
+    border-radius: 14px; overflow: hidden;
+    background: linear-gradient(135deg, rgba(9, 13, 24, 0.99) 0%, rgba(153, 27, 27, 0.96) 55%, rgba(15, 23, 42, 0.99) 100%);
     backdrop-filter: blur(14px);
-    border: 2px solid rgba(255, 255, 255, 0.45);
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 28px rgba(239, 35, 60, 0.45);
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85), 0 0 32px rgba(239, 35, 60, 0.55);
   }
   .goal-fx-ribbon {
     background: linear-gradient(90deg, #b91c1c 0%, #ef233c 35%, #facc15 50%, #ef233c 65%, #b91c1c 100%);
-    background-size: 200% auto;
-    padding: 5px 18px;
-    text-align: center;
-    color: #fff;
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 5px;
-    text-transform: uppercase;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    background-size: 200% auto; padding: 5px 18px; text-align: center;
+    color: #fff; font-size: 26px; font-weight: 900; letter-spacing: 5px;
+    text-transform: uppercase; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
     animation: goalShine 1.4s linear infinite;
   }
   @keyframes goalShine {
@@ -506,117 +585,342 @@
     100% { background-position: 200% center; }
   }
   .goal-fx-body {
-    padding: 10px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
   .goal-fx-shield-wrap {
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
+    width: 68px; height: 68px; border-radius: 50%;
     background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 72%);
     border: 2px solid rgba(255,255,255,0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .goal-fx-shield-wrap img {
-    width: 54px;
-    height: 54px;
-    object-fit: contain;
-    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.75));
-  }
-  .goal-fx-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
+  .goal-fx-shield-wrap img { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.75)); }
+  .goal-fx-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .goal-fx-club {
-    color: #fff;
-    font-size: 24px;
-    font-weight: 900;
-    text-transform: uppercase;
-    line-height: 1.1;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.8);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: #fff; font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .goal-fx-scorer {
-    color: #fde047;
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: #fde047; font-size: 19px; font-weight: 800;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .goal-fx-scorepill {
-    background: #090d16;
-    border: 2px solid rgba(255,255,255,0.35);
-    border-radius: 10px;
-    padding: 6px 16px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #fff;
-    font-size: 32px;
-    font-weight: 900;
-    flex-shrink: 0;
+    background: #090d16; border: 2px solid rgba(255,255,255,0.35); border-radius: 10px;
+    padding: 6px 16px; display: flex; align-items: center; gap: 10px;
+    color: #fff; font-size: 32px; font-weight: 900; flex-shrink: 0;
   }
 
+  /* ==================== CHANNEL BUG ==================== */
   .bug-wrap {
     position: absolute;
-    top: 42px;
-    right: 54px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    top: 42px; right: 54px;
+    display: flex; flex-direction: column; align-items: flex-end;
     transition: opacity 0.3s ease;
   }
-  .bug-wrap.is-hidden {
-    opacity: 0;
-  }
+  .bug-wrap.is-hidden { opacity: 0; }
   .bug-box {
-    background: rgba(9, 13, 22, 0.55);
+    background: rgba(9, 13, 22, 0.58);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 8px;
-    padding: 8px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 8px; padding: 8px 16px;
+    display: flex; align-items: center; justify-content: center;
   }
-  .bug-box img {
-    max-height: 58px;
-    max-width: 240px;
-    object-fit: contain;
-  }
+  .bug-box img { max-height: 58px; max-width: 240px; object-fit: contain; }
   .bug-title {
-    color: #fff;
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 1px;
+    color: #fff; font-size: 25px; font-weight: 900; letter-spacing: 1px;
     text-shadow: 0 2px 8px rgba(0,0,0,0.85);
   }
   .bug-live {
-    margin-top: -4px;
-    margin-right: 8px;
-    background: var(--red-bright);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 900;
-    padding: 2px 14px;
-    border-radius: 3px;
-    letter-spacing: 1.5px;
+    margin-top: -4px; margin-right: 8px;
+    background: var(--red-bright); color: #fff;
+    font-size: 14px; font-weight: 900; padding: 2px 14px;
+    border-radius: 3px; letter-spacing: 1.5px;
   }
 
+  /* ==================== PLATES ==================== */
   .plate-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transform: scale(0.95);
+    transition: opacity 0.38s ease, transform 0.38s ease;
+  }
+  .plate-overlay.active { opacity: 1; transform: scale(1); }
+  .glass-intro {
+    width: 1400px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(15, 23, 42, 0.42) 100%);
+    backdrop-filter: blur(22px) saturate(155%);
+    border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 28px;
+    box-shadow: 0 32px 85px rgba(0, 0, 0, 0.58); overflow: hidden;
+  }
+  .glass-intro-top {
+    padding: 22px 40px; text-align: center;
+    background: linear-gradient(90deg, rgba(217,28,43,0.78) 0%, rgba(15,23,42,0.68) 50%, rgba(29,78,216,0.78) 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+  }
+  .glass-tournament { color: #fff; font-size: 40px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; }
+  .glass-phase { color: #fde047; font-size: 20px; font-weight: 800; letter-spacing: 2px; margin-top: 4px; text-transform: uppercase; }
+  .glass-arena {
+    padding: 54px 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 38px;
+  }
+  .glass-club-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+  .glass-halo {
+    width: 256px; height: 256px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.03) 72%);
+    border: 2px solid rgba(255,255,255,0.38);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .glass-halo img { width: 208px; height: 208px; object-fit: contain; }
+  .glass-club-name { color: #fff; font-size: 36px; font-weight: 900; text-transform: uppercase; line-height: 1.15; }
+  .glass-vs {
+    width: 114px; height: 114px; border-radius: 50%;
+    background: linear-gradient(135deg, #ef233c 0%, #881337 100%);
+    border: 3px solid rgba(255,255,255,0.8);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 42px; font-weight: 900;
+  }
+  .glass-intro-bottom {
+    padding: 20px 40px; text-align: center; background: rgba(10, 15, 26, 0.58);
+    border-top: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 24px; font-weight: 800;
+  }
+
+  .bottom-plate {
+    position: absolute; bottom: 146px; left: 50%;
+    transform: translateX(-50%) translateY(36px);
+    opacity: 0; pointer-events: none; transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .bottom-plate.active { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .htft-box {
+    width: 1240px; background: rgba(11, 16, 26, 0.93); backdrop-filter: blur(14px);
+    border: 2px solid rgba(255,255,255,0.26); border-top: 5px solid var(--red-bright);
+    border-radius: 16px; overflow: hidden;
+  }
+  .htft-banner-top {
+    background: linear-gradient(90deg, #0f172a, var(--red-bright), #0f172a);
+    padding: 10px 24px; text-align: center; color: #fff; font-size: 24px; font-weight: 900; letter-spacing: 3px;
+  }
+  .htft-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 22px 42px; gap: 28px; }
+  .htft-club { display: flex; align-items: center; gap: 18px; }
+  .htft-club.away { justify-content: flex-end; text-align: right; }
+  .htft-club img { width: 84px; height: 84px; object-fit: contain; }
+  .htft-club-title { color: #fff; font-size: 28px; font-weight: 900; text-transform: uppercase; }
+  .htft-score-box {
+    background: var(--red-bright); border: 2px solid #fff; border-radius: 10px;
+    padding: 10px 32px; display: flex; align-items: center; gap: 22px; color: #fff; font-size: 56px; font-weight: 900;
+  }
+  .htft-notes {
+    background: rgba(0,0,0,0.55); border-top: 1px solid rgba(255,255,255,0.14);
+    padding: 10px 42px; display: flex; justify-content: space-between; color: #cbd5e1; font-size: 18px; font-weight: 600;
+  }
+
+  .stats-box {
+    width: 1140px; background: rgba(12, 17, 28, 0.92); backdrop-filter: blur(18px);
+    border: 2px solid rgba(255,255,255,0.28); border-radius: 20px; overflow: hidden;
+  }
+  .stats-head {
+    background: linear-gradient(90deg, #1e293b, #0f172a); padding: 18px 36px;
+    display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--red-bright);
+  }
+  .stats-team { display: flex; align-items: center; gap: 14px; }
+  .stats-team img { width: 62px; height: 62px; object-fit: contain; }
+  .stats-team span { color: #fff; font-size: 24px; font-weight: 900; text-transform: uppercase; }
+  .stats-heading { color: #fde047; font-size: 26px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
+  .stats-list { padding: 24px 44px; display: flex; flex-direction: column; gap: 16px; }
+  .stat-item { display: flex; flex-direction: column; gap: 6px; }
+  .stat-meta { display: flex; justify-content: space-between; color: #fff; font-size: 21px; font-weight: 800; }
+  .stat-meta .lbl { color: #cbd5e1; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-track { width: 100%; height: 14px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; display: flex; }
+  .stat-fill-h, .stat-fill-a { height: 100%; transition: width 0.45s ease; }
+
+  .lineups-box {
+    width: 1540px; background: rgba(12, 17, 28, 0.94); backdrop-filter: blur(18px);
+    border: 2px solid rgba(255,255,255,0.28); border-radius: 20px; overflow: hidden;
+  }
+  .lineups-top {
+    background: linear-gradient(90deg, var(--red-bright), #0f172a, var(--blue-tv));
+    padding: 14px 32px; text-align: center; color: #fff; font-size: 25px; font-weight: 900; letter-spacing: 2px;
+  }
+  .lineups-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: rgba(255,255,255,0.16); }
+  .lineups-col { background: rgba(12, 17, 28, 0.96); padding: 20px 28px; }
+  .lu-club-header { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 2px solid rgba(255,255,255,0.18); }
+  .lu-club-header img { width: 56px; height: 56px; object-fit: contain; }
+  .lu-club-header h3 { color: #fff; font-size: 23px; font-weight: 900; text-transform: uppercase; }
+  .lu-section-label { color: #fde047; font-size: 14px; font-weight: 800; letter-spacing: 1px; margin: 8px 0 6px; text-transform: uppercase; }
+  .lu-players-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+  .lu-player {
+    color: #f1f5f9; font-size: 16px; font-weight: 700; padding: 4px 8px;
+    background: rgba(255,255,255,0.05); border-radius: 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .lu-dt { margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.15); color: #93c5fd; font-size: 17px; font-weight: 800; }
+
+  .officials-box {
+    width: 1280px; background: rgba(12, 16, 25, 0.93); backdrop-filter: blur(16px);
+    border: 2px solid rgba(255,255,255,0.25); border-top: 5px solid var(--gold-tv);
+    border-radius: 16px; padding: 22px 36px;
+  }
+  .officials-heading { color: #fde047; font-size: 22px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; text-align: center; }
+  .officials-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 30px; }
+  .official-row { background: rgba(255,255,255,0.06); padding: 10px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .official-role { color: #94a3b8; font-size: 15px; font-weight: 800; text-transform: uppercase; }
+  .official-val { color: #fff; font-size: 20px; font-weight: 800; }
+
+  /* ==================== CARRUSEL DE AUSPICIADORES ABAJO Y LARGO ==================== */
+  .sponsors-wrap {
+    position: absolute;
+    bottom: 28px;
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 86%;
+    max-width: 1740px;
+    transition: opacity 0.3s ease;
+    z-index: 20;
+  }
+  .sponsors-wrap.is-hidden { opacity: 0; pointer-events: none; }
+  .sponsors-dock {
+    width: 100%;
+    min-height: 106px;
+    padding: 12px 44px;
+    background: linear-gradient(90deg, rgba(9, 13, 24, 0.96) 0%, rgba(18, 28, 48, 0.98) 50%, rgba(9, 13, 24, 0.96) 100%);
+    backdrop-filter: blur(14px);
+    border: 2px solid rgba(255,255,255,0.35);
+    border-bottom: 5px solid var(--red-bright);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.72);
+  }
+  .sponsors-tag {
+    color: #facc15;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    flex-shrink: 0;
+  }
+  .sponsors-slide {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .sponsors-slide.anim-out { opacity: 0; transform: translateY(10px) scale(0.96); }
+  .sponsors-slide img { max-height: 82px; max-width: 680px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.5)); }
+  .sponsors-slide span {
+    color: #fff; font-size: 34px; font-weight: 900; letter-spacing: 1.5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.65);
+  }
+
+  /* ==================== MODO EVENTOS: BANNER ABAJO, LARGO, CON COLOR DE FONDO Y LUCES ==================== */
+  .event-banner-wrap {
+    position: absolute;
+    bottom: 28px;
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 88%;
+    max-width: 1760px;
+    display: none;
+    z-index: 25;
+  }
+  .event-banner-wrap.active { display: block; }
+  .event-banner-card {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-width: 1180px;
+    padding: 20px 56px;
+    border-radius: 18px;
+    background-color: #0b1222;
+    background-image: linear-gradient(135deg, rgba(11, 18, 34, 0.96) 0%, rgba(153, 27, 27, 0.94) 55%, rgba(29, 78, 216, 0.92) 100%);
+    border: 2px solid rgba(255,255,255,0.48);
+    border-left: 10px solid #facc15;
+    box-shadow: 0 20px 55px rgba(0,0,0,0.82);
+    backdrop-filter: blur(14px);
+    text-align: center;
+  }
+  .event-lights-layer {
+    position: absolute;
+    inset: -35%;
+    background:
+      radial-gradient(circle at 18% 45%, rgba(250, 204, 21, 0.32), transparent 38%),
+      radial-gradient(circle at 52% 25%, rgba(56, 189, 248, 0.30), transparent 42%),
+      radial-gradient(circle at 82% 55%, rgba(239, 35, 60, 0.32), transparent 40%);
+    animation: eventLightsSweep 6.5s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes eventLightsSweep {
+    0% { transform: translate(-5%, -4%) scale(1); }
+    50% { transform: translate(4%, 3%) scale(1.07); }
+    100% { transform: translate(-2%, 4%) scale(1.04); }
+  }
+  .event-banner-title, .event-banner-sub {
+    position: relative;
+    z-index: 1;
+    transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
+  }
+  .event-banner-title.ev-text-swap, .event-banner-sub.ev-text-swap {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(3px);
+  }
+  .event-banner-title {
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.8);
+    line-height: 1.12;
+  }
+  .event-banner-sub {
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    opacity: 0.95;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.75);
+  }
+
+
+  .lu-split-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    width: 1580px;
+  }
+  .lu-team-panel {
+    background: rgba(12, 17, 28, 0.95);
+    backdrop-filter: blur(18px);
+    border: 2px solid rgba(255,255,255,0.28);
+    border-radius: 20px;
+    padding: 20px 24px;
+    box-shadow: 0 20px 48px rgba(0,0,0,0.65);
+  }
+  .lu-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .lu-card-slot {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-left: 4px solid #facc15;
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: #f8fafc;
+    font-size: 17px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vb-lineup-wrap {
     position: absolute;
     inset: 0;
     display: flex;
@@ -624,604 +928,85 @@
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    transform: scale(0.95);
-    transition: opacity 0.38s ease, transform 0.38s ease;
+    transform: scale(0.96);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    z-index: 38;
   }
-  .plate-overlay.active {
+  .vb-lineup-wrap.active {
     opacity: 1;
     transform: scale(1);
   }
-
-  .glass-intro {
-    width: 1400px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(15, 23, 42, 0.42) 100%);
-    backdrop-filter: blur(22px) saturate(155%);
-    -webkit-backdrop-filter: blur(22px) saturate(155%);
-    border: 2px solid rgba(255, 255, 255, 0.4);
-    border-radius: 28px;
-    box-shadow: 0 32px 85px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    overflow: hidden;
-  }
-  .glass-intro-top {
-    padding: 22px 40px;
-    text-align: center;
-    background: linear-gradient(90deg, rgba(217,28,43,0.78) 0%, rgba(15,23,42,0.68) 50%, rgba(29,78,216,0.78) 100%);
-    border-bottom: 1px solid rgba(255,255,255,0.3);
-  }
-  .glass-tournament {
-    color: #fff;
-    font-size: 40px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    text-shadow: 0 3px 12px rgba(0,0,0,0.7);
-  }
-  .glass-phase {
-    color: #fde047;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    margin-top: 4px;
-    text-transform: uppercase;
-  }
-  .glass-arena {
-    padding: 54px 64px;
+  .vb-lu-grid-6 {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 38px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 10px;
   }
-  .glass-club-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 22px;
-  }
-  .glass-halo {
-    width: 256px;
-    height: 256px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.03) 72%);
-    border: 2px solid rgba(255,255,255,0.38);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 18px 42px rgba(0,0,0,0.45);
-  }
-  .glass-halo img {
-    width: 208px;
-    height: 208px;
-    object-fit: contain;
-    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.65));
-  }
-  .glass-club-name {
-    color: #fff;
-    font-size: 36px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    text-shadow: 0 4px 14px rgba(0,0,0,0.85);
-    line-height: 1.15;
-  }
-  .glass-vs {
-    width: 114px;
-    height: 114px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #ef233c 0%, #881337 100%);
-    border: 3px solid rgba(255,255,255,0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 42px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    box-shadow: 0 12px 32px rgba(239,35,60,0.6);
-  }
-  .glass-intro-bottom {
-    padding: 20px 40px;
-    text-align: center;
-    background: rgba(10, 15, 26, 0.58);
-    border-top: 1px solid rgba(255,255,255,0.28);
-    color: #fff;
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.85);
-  }
-
-  .bottom-plate {
-    position: absolute;
-    bottom: 136px;
-    left: 50%;
-    transform: translateX(-50%) translateY(36px);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.35s ease, transform 0.35s ease;
-  }
-  .bottom-plate.active {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .htft-box {
-    width: 1240px;
-    background: rgba(11, 16, 26, 0.93);
-    backdrop-filter: blur(14px);
-    border: 2px solid rgba(255,255,255,0.26);
-    border-top: 5px solid var(--red-bright);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 24px 65px rgba(0,0,0,0.78);
-  }
-  .htft-banner-top {
-    background: linear-gradient(90deg, #0f172a, var(--red-bright), #0f172a);
-    padding: 10px 24px;
-    text-align: center;
-    color: #fff;
-    font-size: 24px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-  }
-  .htft-grid {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    padding: 22px 42px;
-    gap: 28px;
-  }
-  .htft-club {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .htft-club.away {
-    justify-content: flex-end;
-    text-align: right;
-  }
-  .htft-club img {
-    width: 84px;
-    height: 84px;
-    object-fit: contain;
-  }
-  .htft-club-title {
-    color: #fff;
-    font-size: 28px;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-  .htft-score-box {
-    background: var(--red-bright);
-    border: 2px solid #fff;
+  .vb-lu-slot {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-top: 4px solid #38bdf8;
     border-radius: 10px;
-    padding: 10px 32px;
-    display: flex;
-    align-items: center;
-    gap: 22px;
+    padding: 14px 16px;
     color: #fff;
-    font-size: 56px;
+    font-size: 20px;
     font-weight: 900;
-  }
-  .htft-notes {
-    background: rgba(0,0,0,0.55);
-    border-top: 1px solid rgba(255,255,255,0.14);
-    padding: 10px 42px;
-    display: flex;
-    justify-content: space-between;
-    color: #cbd5e1;
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  .stats-box {
-    width: 1140px;
-    background: rgba(12, 17, 28, 0.92);
-    backdrop-filter: blur(18px);
-    border: 2px solid rgba(255,255,255,0.28);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 28px 75px rgba(0,0,0,0.78);
-  }
-  .stats-head {
-    background: linear-gradient(90deg, #1e293b, #0f172a);
-    padding: 18px 36px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 3px solid var(--red-bright);
-  }
-  .stats-team {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .stats-team img {
-    width: 62px;
-    height: 62px;
-    object-fit: contain;
-  }
-  .stats-team span {
-    color: #fff;
-    font-size: 24px;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-  .stats-heading {
-    color: #fde047;
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
-  .stats-list {
-    padding: 24px 44px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .stat-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .stat-meta {
-    display: flex;
-    justify-content: space-between;
-    color: #fff;
-    font-size: 21px;
-    font-weight: 800;
-  }
-  .stat-meta .lbl {
-    color: #cbd5e1;
-    font-size: 18px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  .stat-track {
-    width: 100%;
-    height: 14px;
-    background: rgba(255,255,255,0.12);
-    border-radius: 99px;
-    overflow: hidden;
-    display: flex;
-  }
-  .stat-fill-h {
-    height: 100%;
-    transition: width 0.45s ease;
-  }
-  .stat-fill-a {
-    height: 100%;
-    transition: width 0.45s ease;
-  }
-
-  .lineups-box {
-    width: 1540px;
-    background: rgba(12, 17, 28, 0.94);
-    backdrop-filter: blur(18px);
-    border: 2px solid rgba(255,255,255,0.28);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.82);
-  }
-  .lineups-top {
-    background: linear-gradient(90deg, var(--red-bright), #0f172a, var(--blue-tv));
-    padding: 14px 32px;
     text-align: center;
-    color: #fff;
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 2px;
-  }
-  .lineups-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-    background: rgba(255,255,255,0.16);
-  }
-  .lineups-col {
-    background: rgba(12, 17, 28, 0.96);
-    padding: 20px 28px;
-  }
-  .lu-club-header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-    border-bottom: 2px solid rgba(255,255,255,0.18);
-  }
-  .lu-club-header img {
-    width: 56px;
-    height: 56px;
-    object-fit: contain;
-  }
-  .lu-club-header h3 {
-    color: #fff;
-    font-size: 23px;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-  .lu-section-label {
-    color: #fde047;
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin: 8px 0 6px;
-    text-transform: uppercase;
-  }
-  .lu-players-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 16px;
-  }
-  .lu-player {
-    color: #f1f5f9;
-    font-size: 16px;
-    font-weight: 700;
-    padding: 4px 8px;
-    background: rgba(255,255,255,0.05);
-    border-radius: 5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .lu-dt {
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255,255,255,0.15);
-    color: #93c5fd;
-    font-size: 17px;
-    font-weight: 800;
-  }
 
-  .officials-box {
-    width: 1280px;
-    background: rgba(12, 16, 25, 0.93);
-    backdrop-filter: blur(16px);
-    border: 2px solid rgba(255,255,255,0.25);
-    border-top: 5px solid var(--gold-tv);
-    border-radius: 16px;
-    padding: 22px 36px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.78);
-  }
-  .officials-heading {
-    color: #fde047;
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-    text-align: center;
-  }
-  .officials-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px 30px;
-  }
-  .official-row {
-    background: rgba(255,255,255,0.06);
-    padding: 10px 16px;
-    border-radius: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .official-role {
-    color: #94a3b8;
-    font-size: 15px;
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-  .official-val {
-    color: #fff;
-    font-size: 20px;
-    font-weight: 800;
-  }
-
-  .sponsors-wrap {
-    position: absolute;
-    bottom: 32px;
-    left: 50%;
-    transform: translateX(-50%);
-    transition: opacity 0.3s ease;
-  }
-  .sponsors-wrap.is-hidden {
-    opacity: 0;
-  }
-  .sponsors-dock {
-    min-width: 460px;
-    height: 84px;
-    padding: 10px 30px;
-    background: linear-gradient(90deg, rgba(10,14,22,0.9) 0%, rgba(22,30,46,0.94) 50%, rgba(10,14,22,0.9) 100%);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.28);
-    border-bottom: 4px solid var(--red-bright);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.68);
-  }
-  .sponsors-tag {
-    color: #94a3b8;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-  }
-  .sponsors-slide {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.35s ease, transform 0.35s ease;
-  }
-  .sponsors-slide.anim-out {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
-  .sponsors-slide img {
-    max-height: 60px;
-    max-width: 320px;
-    object-fit: contain;
-  }
-  .sponsors-slide span {
-    color: #fff;
-    font-size: 24px;
-    font-weight: 900;
-    letter-spacing: 1px;
-  }
-
+  /* ==================== CONSOLE UI ==================== */
   .console-ui {
-    max-width: 1280px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 18px 20px 36px;
+    max-width: 1280px; width: 100%; margin: 0 auto; padding: 18px 20px 36px;
   }
-  .tab-bar {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
+  .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .tab-trigger {
-    background: var(--surface-1);
-    color: var(--text-secondary);
-    border: 1px solid var(--border-subtle);
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-weight: 800;
-    font-size: 0.85rem;
+    background: var(--surface-1); color: var(--text-secondary);
+    border: 1px solid var(--border-subtle); padding: 10px 16px;
+    border-radius: 8px; font-weight: 800; font-size: 0.85rem;
   }
-  .tab-trigger.active {
-    background: var(--red-bright);
-    color: #fff;
-    border-color: #fda4af;
-  }
-
+  .tab-trigger.active { background: var(--red-bright); color: #fff; border-color: #fda4af; }
   .tab-panel {
-    display: none;
-    background: var(--surface-1);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    padding: 18px;
+    display: none; background: var(--surface-1);
+    border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px;
   }
-  .tab-panel.active {
-    display: block;
-  }
-
-  .cols-3 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-  }
-  .cols-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 16px;
-  }
-  .box-card {
-    background: #0d1320;
-    border: 1px solid #222f43;
-    border-radius: 10px;
-    padding: 14px;
-  }
+  .tab-panel.active { display: block; }
+  .cols-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .cols-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .box-card { background: #0d1320; border: 1px solid #222f43; border-radius: 10px; padding: 14px; }
   .box-card h3 {
-    font-size: 0.95rem;
-    color: #f8fafc;
-    margin-bottom: 12px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid #1e293b;
+    font-size: 0.95rem; color: #f8fafc; margin-bottom: 12px;
+    padding-bottom: 6px; border-bottom: 1px solid #1e293b;
   }
-  label {
-    display: block;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    font-weight: 700;
-    margin-bottom: 4px;
+  label { display: block; font-size: 0.78rem; color: var(--text-secondary); font-weight: 700; margin-bottom: 4px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; background: var(--surface-2); border: 1px solid #334155;
+    color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 0.88rem; margin-bottom: 10px;
   }
-  input[type="text"],
-  input[type="number"],
-  select,
-  textarea {
-    width: 100%;
-    background: var(--surface-2);
-    border: 1px solid #334155;
-    color: #fff;
-    padding: 8px 10px;
-    border-radius: 6px;
-    font-size: 0.88rem;
-    margin-bottom: 10px;
-  }
-  input[type="color"] {
-    width: 100%;
-    height: 36px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    margin-bottom: 10px;
-  }
-  input[type="file"] {
-    width: 100%;
-    font-size: 0.8rem;
-    color: #cbd5e1;
-    margin-bottom: 10px;
-  }
-  .inline-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-  }
-  .score-counter {
-    font-size: 2rem;
-    font-weight: 900;
-    min-width: 48px;
-    text-align: center;
-  }
+  input[type="color"] { width: 100%; height: 36px; border: none; background: transparent; cursor: pointer; margin-bottom: 10px; }
+  input[type="file"] { width: 100%; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 10px; }
+  .inline-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .score-counter { font-size: 2rem; font-weight: 900; min-width: 48px; text-align: center; }
   .link-box {
-    background: #060911;
-    border: 1px solid #334155;
-    color: #38bdf8;
-    padding: 12px;
-    border-radius: 8px;
-    font-family: monospace;
-    word-break: break-all;
-    margin: 10px 0;
+    background: #060911; border: 1px solid #334155; color: #38bdf8;
+    padding: 12px; border-radius: 8px; font-family: monospace; word-break: break-all; margin: 10px 0;
   }
-  .help-note {
-    font-size: 0.8rem;
-    color: #94a3b8;
-    line-height: 1.45;
-    margin-bottom: 10px;
-  }
+  .help-note { font-size: 0.8rem; color: #94a3b8; line-height: 1.45; margin-bottom: 10px; }
   .toast-banner {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 9999;
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #38bdf8;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-    opacity: 0;
-    transform: translateY(12px);
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    background: #0f172a; color: #f8fafc; border: 1px solid #38bdf8;
+    padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); opacity: 0; transform: translateY(12px);
+    pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
   }
-  .toast-banner.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .toast-banner.show { opacity: 1; transform: translateY(0); }
+
+  /* Discipline visibility helpers */
+  .disc-section { display: none; }
+  .disc-section.active { display: block; }
+  .tab-trigger.disc-hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -1231,7 +1016,12 @@
   <header class="top-bar console-ui">
     <div class="brand-group">
       <span class="brand-title">Suite Gráfica Deportiva Live</span>
-      <span class="badge-4k">4K 3840×2160</span>
+      <span class="badge-4k">4K v4</span>
+      <div class="mode-switcher" id="mode-switcher">
+        <button class="mode-btn active" id="mbtn-football" onclick="setDiscipline('football')">⚽ Fútbol</button>
+        <button class="mode-btn" id="mbtn-volleyball" onclick="setDiscipline('volleyball')">🏐 Vóley</button>
+        <button class="mode-btn" id="mbtn-event" onclick="setDiscipline('event')">🎉 Eventos</button>
+      </div>
       <span class="sync-pill live" id="sync-status-pill">● Enlace Directo Activo</span>
     </div>
     <div class="top-btns">
@@ -1254,6 +1044,7 @@
     <div class="stage-box" id="stage-box">
       <div id="gfx-stage">
 
+        <!-- FÚTBOL: MARCADOR NORMAL -->
         <div class="sb-wrap" id="sb-wrap">
           <div class="sb-league-pill">
             <img id="out-top-brand-img" src="" style="display:none;" alt="Logo">
@@ -1268,13 +1059,11 @@
                 <span class="sb-agg-val" id="out-home-agg" style="display:none;">(0)</span>
                 <div class="sb-cards" id="out-home-reds"></div>
               </div>
-
               <div class="sb-score-center">
                 <span class="sb-goal-txt" id="out-home-score">0</span>
                 <div class="sb-sep-bar"></div>
                 <span class="sb-goal-txt" id="out-away-score">0</span>
               </div>
-
               <div class="sb-club away">
                 <div class="sb-cards" id="out-away-reds"></div>
                 <span class="sb-agg-val" id="out-away-agg" style="display:none;">(0)</span>
@@ -1283,32 +1072,67 @@
                 <div class="sb-stripe" id="out-away-stripe" style="background:#2563eb;"></div>
               </div>
             </div>
-
             <div class="sb-clock-panel">
               <span class="sb-period-badge" id="out-period">1T</span>
               <span class="sb-timer-txt" id="out-clock">00:00</span>
             </div>
             <div class="sb-added-badge" id="out-added" style="display:none;">+0'</div>
           </div>
+        </div>
 
-          <div class="pen-wrap" id="pen-wrap">
-            <div class="pen-header">
-              <span class="pen-title">TANDA DE PENALES</span>
-              <span class="pen-score-summary" id="out-pen-summary">0 - 0</span>
-            </div>
-            <div class="pen-row">
-              <span class="pen-team-lbl" id="out-pen-home-abbr">LOC</span>
-              <div class="pen-dots" id="out-pen-home-dots"></div>
-              <span class="pen-total" id="out-pen-home-total">0</span>
-            </div>
-            <div class="pen-row">
-              <span class="pen-team-lbl" id="out-pen-away-abbr">VIS</span>
-              <div class="pen-dots" id="out-pen-away-dots"></div>
-              <span class="pen-total" id="out-pen-away-total">0</span>
-            </div>
+        <!-- FÚTBOL: MARCADOR DE PENALES INDEPENDIENTE -->
+        <div class="pen-standalone" id="pen-standalone">
+          <div class="pen-st-header">
+            <span class="pen-st-title">⚽ TANDA DE PENALES</span>
+            <span class="pen-st-match-pill" id="out-pen-match-pill">PARTIDO: 0 - 0</span>
+          </div>
+          <div class="pen-st-row">
+            <img class="pen-st-logo" id="out-pen-home-logo" src="" alt="Local">
+            <span class="pen-st-name" id="out-pen-home-name">EQUIPO LOCAL</span>
+            <div class="pen-dots" id="out-pen-home-dots"></div>
+            <div class="pen-st-total" id="out-pen-home-total">0</div>
+          </div>
+          <div class="pen-st-row">
+            <img class="pen-st-logo" id="out-pen-away-logo" src="" alt="Visitante">
+            <span class="pen-st-name" id="out-pen-away-name">EQUIPO VISITANTE</span>
+            <div class="pen-dots" id="out-pen-away-dots"></div>
+            <div class="pen-st-total" id="out-pen-away-total">0</div>
           </div>
         </div>
 
+        <!-- VÓLEY: MARCADOR VERTICAL -->
+        <div class="vb-wrap" id="vb-wrap">
+          <div class="vb-header">
+            <span class="vb-title" id="out-vb-tournament">TORNEO DE VÓLEY</span>
+            <span class="vb-set-badge" id="out-vb-set-badge">SET 1</span>
+          </div>
+          <div class="vb-row">
+            <div class="vb-stripe" id="out-vb-a-stripe" style="background:#ef233c;"></div>
+            <img class="vb-logo" id="out-vb-a-logo" src="" alt="A">
+            <div class="vb-team-info">
+              <span class="vb-name" id="out-vb-a-name">EQUIPO A</span>
+            </div>
+            <div class="vb-sets-cell">
+              <span class="vb-sets-val" id="out-vb-a-sets">0</span>
+              <span class="vb-sets-lbl">SETS</span>
+            </div>
+            <div class="vb-pts-cell" id="out-vb-a-pts">0</div>
+          </div>
+          <div class="vb-row">
+            <div class="vb-stripe" id="out-vb-b-stripe" style="background:#2563eb;"></div>
+            <img class="vb-logo" id="out-vb-b-logo" src="" alt="B">
+            <div class="vb-team-info">
+              <span class="vb-name" id="out-vb-b-name">EQUIPO B</span>
+            </div>
+            <div class="vb-sets-cell">
+              <span class="vb-sets-val" id="out-vb-b-sets">0</span>
+              <span class="vb-sets-lbl">SETS</span>
+            </div>
+            <div class="vb-pts-cell" id="out-vb-b-pts">0</div>
+          </div>
+        </div>
+
+        <!-- LOGO DEL CANAL -->
         <div class="bug-wrap" id="bug-wrap">
           <div class="bug-box">
             <img id="out-channel-logo" src="" style="display:none;" alt="Canal">
@@ -1317,26 +1141,37 @@
           <div class="bug-live">VIVO</div>
         </div>
 
+        <!-- VÓLEY: RACHA EN ZIGZAG (DEBAJO DEL LOGO DEL CANAL) -->
+        <div class="racha-wrap" id="racha-wrap">
+          <div class="racha-header">RACHA DE PUNTOS</div>
+          <div class="racha-cols">
+            <div class="racha-team-box">
+              <img class="racha-team-logo" id="out-racha-a-logo" src="" alt="Logo A">
+              <div class="racha-team-lbl" id="out-racha-a-lbl">EQ. A</div>
+            </div>
+            <div class="racha-team-box">
+              <img class="racha-team-logo" id="out-racha-b-logo" src="" alt="Logo B">
+              <div class="racha-team-lbl" id="out-racha-b-lbl">EQ. B</div>
+            </div>
+          </div>
+          <svg class="racha-svg-box" id="racha-svg" viewBox="0 0 220 360" preserveAspectRatio="xMidYMin meet"></svg>
+        </div>
+
+        <!-- ANIMACIÓN GOL -->
         <div class="goal-fx-overlay" id="goal-fx-overlay">
           <div class="goal-fx-card" id="goal-fx-card">
-            <div class="goal-fx-ribbon">¡GOOOOL!</div>
-            <div class="goal-fx-body">
+            <div class="goal-fx-ribbon">GOOOOL</div>
+            <div class="goal-fx-body" style="justify-content:center;gap:22px;padding:12px 24px;">
               <div class="goal-fx-shield-wrap">
                 <img id="out-goal-fx-logo" src="" alt="Escudo Gol">
               </div>
-              <div class="goal-fx-info">
-                <div class="goal-fx-club" id="out-goal-fx-club">EQUIPO LOCAL</div>
-                <div class="goal-fx-scorer" id="out-goal-fx-scorer"></div>
-              </div>
-              <div class="goal-fx-scorepill">
-                <span id="out-goal-fx-h">0</span>
-                <span style="font-size:30px;opacity:0.7;">-</span>
-                <span id="out-goal-fx-a">0</span>
-              </div>
+              <div class="goal-fx-club" id="out-goal-fx-club">EQUIPO LOCAL</div>
+              <span id="out-goal-fx-min" style="color:#fde047;font-size:38px;font-weight:900;letter-spacing:1px;">0'</span>
             </div>
           </div>
         </div>
 
+        <!-- PLACAS -->
         <div class="plate-overlay" id="plate-intro">
           <div class="glass-intro">
             <div class="glass-intro-top">
@@ -1401,31 +1236,48 @@
         </div>
 
         <div class="plate-overlay" id="plate-lineups">
-          <div class="lineups-box">
-            <div class="lineups-top" id="out-lu-title">ALINEACIONES OFICIALES</div>
-            <div class="lineups-grid">
-              <div class="lineups-col">
-                <div class="lu-club-header">
-                  <img id="out-lu-home-logo" src="" alt="Local">
-                  <h3 id="out-lu-home-name">EQUIPO LOCAL</h3>
-                </div>
-                <div class="lu-section-label">TITULARES</div>
-                <div class="lu-players-grid" id="out-lu-home-starters"></div>
-                <div class="lu-section-label">SUPLENTES / PLANTEL</div>
-                <div class="lu-players-grid" id="out-lu-home-subs"></div>
-                <div class="lu-dt" id="out-lu-home-dt">DT: ---</div>
+          <div class="lu-split-layout">
+            <div class="lu-team-panel" id="lu-panel-home">
+              <div class="lu-club-header">
+                <img id="out-lu-home-logo" src="" alt="Local">
+                <h3 id="out-lu-home-name">EQUIPO LOCAL</h3>
               </div>
-              <div class="lineups-col">
-                <div class="lu-club-header">
-                  <img id="out-lu-away-logo" src="" alt="Visitante">
-                  <h3 id="out-lu-away-name">EQUIPO VISITANTE</h3>
-                </div>
-                <div class="lu-section-label">TITULARES</div>
-                <div class="lu-players-grid" id="out-lu-away-starters"></div>
-                <div class="lu-section-label">SUPLENTES / PLANTEL</div>
-                <div class="lu-players-grid" id="out-lu-away-subs"></div>
-                <div class="lu-dt" id="out-lu-away-dt">DT: ---</div>
+              <div class="lu-section-label">TITULARES (11)</div>
+              <div class="lu-cards-grid" id="out-lu-home-starters"></div>
+              <div class="lu-dt" id="out-lu-home-dt">DT: ---</div>
+            </div>
+            <div class="lu-team-panel" id="lu-panel-away">
+              <div class="lu-club-header">
+                <img id="out-lu-away-logo" src="" alt="Visitante">
+                <h3 id="out-lu-away-name">EQUIPO VISITANTE</h3>
               </div>
+              <div class="lu-section-label">TITULARES (11)</div>
+              <div class="lu-cards-grid" id="out-lu-away-starters"></div>
+              <div class="lu-dt" id="out-lu-away-dt">DT: ---</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VÓLEY: ALINEACIÓN 6 CUADROS SEPARADOS POR EQUIPO -->
+        <div class="vb-lineup-wrap" id="plate-vb-lineups">
+          <div class="lu-split-layout">
+            <div class="lu-team-panel" id="vb-lu-panel-a">
+              <div class="lu-club-header">
+                <img id="out-vb-lu-a-logo" src="" alt="Equipo A">
+                <h3 id="out-vb-lu-a-name">EQUIPO A</h3>
+              </div>
+              <div class="lu-section-label">6 EN CANCHA</div>
+              <div class="vb-lu-grid-6" id="out-vb-lu-a-six"></div>
+              <div class="lu-dt" id="out-vb-lu-a-dt">DT: ---</div>
+            </div>
+            <div class="lu-team-panel" id="vb-lu-panel-b">
+              <div class="lu-club-header">
+                <img id="out-vb-lu-b-logo" src="" alt="Equipo B">
+                <h3 id="out-vb-lu-b-name">EQUIPO B</h3>
+              </div>
+              <div class="lu-section-label">6 EN CANCHA</div>
+              <div class="vb-lu-grid-6" id="out-vb-lu-b-six"></div>
+              <div class="lu-dt" id="out-vb-lu-b-dt">DT: ---</div>
             </div>
           </div>
         </div>
@@ -1437,8 +1289,9 @@
           </div>
         </div>
 
+        <!-- CARRUSEL DE AUSPICIADORES -->
         <div class="sponsors-wrap" id="sponsors-wrap">
-          <div class="sponsors-dock">
+          <div class="sponsors-dock" id="sponsors-dock">
             <span class="sponsors-tag">AUSPICIA</span>
             <div class="sponsors-slide" id="out-sponsor-slide">
               <span>TU AUSPICIO AQUÍ</span>
@@ -1446,19 +1299,38 @@
           </div>
         </div>
 
+        <!-- MODO EVENTOS: BANNER CENTRADO CON LUCES Y TRANSICIÓN -->
+        <div class="event-banner-wrap" id="event-banner-wrap">
+          <div class="event-banner-card" id="event-banner-card">
+            <div class="event-lights-layer"></div>
+            <div class="event-banner-title" id="out-event-title">GRAN FESTIVAL DE DANZAS 2026</div>
+            <div class="event-banner-sub" id="out-event-sub">TRANSMISIÓN EN VIVO • LLAQTANCHIS TV</div>
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
 
+  <!-- CONSOLE UI -->
   <main class="console-ui">
-    <div class="tab-bar">
-      <button class="tab-trigger active" onclick="switchTab('pane-live', this)">1. Marcador y Reloj</button>
-      <button class="tab-trigger" onclick="switchTab('pane-clubs', this)">2. Escudos, Torneo y Fondo</button>
-      <button class="tab-trigger" onclick="switchTab('pane-plates', this)">3. Intro Vidrio, Entretiempo y Estadísticas</button>
-      <button class="tab-trigger" onclick="switchTab('pane-lineups', this)">4. Alineaciones (30) y Árbitros</button>
-      <button class="tab-trigger" onclick="switchTab('pane-sponsors', this)">5. Auspiciadores, 2 Celulares y Link OBS</button>
+    <div class="tab-bar" id="tab-bar">
+      <!-- Tabs de FÚTBOL -->
+      <button class="tab-trigger active" data-disc="football" onclick="switchTab('pane-live', this)">1. Marcador y Reloj</button>
+      <button class="tab-trigger" data-disc="football" onclick="switchTab('pane-clubs', this)">2. Escudos, Torneo y Fondo</button>
+      <button class="tab-trigger" data-disc="football" onclick="switchTab('pane-plates', this)">3. Intro, Entretiempo y Estadísticas</button>
+      <button class="tab-trigger" data-disc="football" onclick="switchTab('pane-lineups', this)">4. Alineaciones y Árbitros</button>
+      <!-- Tabs de VÓLEY -->
+      <button class="tab-trigger disc-hidden" data-disc="volleyball" onclick="switchTab('pane-volley', this)">🏐 Marcador y Racha Vóley</button>
+      <button class="tab-trigger disc-hidden" data-disc="volleyball" onclick="switchTab('pane-volley-cfg', this)">⚙️ Equipos y Logos Vóley</button>
+      <button class="tab-trigger disc-hidden" data-disc="volleyball" onclick="switchTab('pane-volley-lineup', this)">📋 Alineación 6 Vóley</button>
+      <!-- Tabs de EVENTOS -->
+      <button class="tab-trigger disc-hidden" data-disc="event" onclick="switchTab('pane-event', this)">🎉 Banner de Eventos</button>
+      <!-- Tab COMPARTIDA -->
+      <button class="tab-trigger" data-disc="all" onclick="switchTab('pane-sponsors', this)">★ Auspiciadores, 2 Celulares y OBS</button>
     </div>
 
+    <!-- PANE 1: FÚTBOL MARCADOR Y RELOJ -->
     <div class="tab-panel active" id="pane-live">
       <div class="cols-3">
         <div class="box-card">
@@ -1470,7 +1342,7 @@
           </div>
           <div class="inline-group" style="margin-bottom:10px;">
             <input type="text" id="in-home-scorer" placeholder="Autor gol (opc.)" style="margin:0;flex:1;">
-            <input type="number" id="in-home-goal-min" min="0" max="150" placeholder="Min" title="Minuto del gol (si lo dejas vacío toma el reloj)" style="width:68px;margin:0;text-align:center;">
+            <input type="number" id="in-home-goal-min" min="0" max="150" placeholder="Min" style="width:68px;margin:0;text-align:center;">
             <button class="btn-blue btn-sm" onclick="triggerGoalFx('home')">⚽ Gol TV</button>
           </div>
           <div class="inline-group">
@@ -1535,7 +1407,7 @@
           </div>
           <div class="inline-group" style="margin-bottom:10px;">
             <input type="text" id="in-away-scorer" placeholder="Autor gol (opc.)" style="margin:0;flex:1;">
-            <input type="number" id="in-away-goal-min" min="0" max="150" placeholder="Min" title="Minuto del gol (si lo dejas vacío toma el reloj)" style="width:68px;margin:0;text-align:center;">
+            <input type="number" id="in-away-goal-min" min="0" max="150" placeholder="Min" style="width:68px;margin:0;text-align:center;">
             <button class="btn-blue btn-sm" onclick="triggerGoalFx('away')">⚽ Gol TV</button>
           </div>
           <div class="inline-group">
@@ -1561,10 +1433,11 @@
         </div>
       </div>
 
-      <div class="box-card" style="margin-top:14px;">
-        <h3>Tanda de Penales</h3>
+      <div class="box-card" style="margin-top:14px;border-color:#facc15;">
+        <h3>⚽ Tanda de Penales Independiente (Reemplaza al marcador de juego)</h3>
+        <p class="help-note">Al activar esta casilla, desaparece el marcador de fútbol y aparece el marcador exclusivo de penales con los mismos logos y nombres de los equipos. Incluye 5 tiros y se expande automáticamente en muerte súbita ("mata mata").</p>
         <div class="inline-group" style="margin-bottom:10px;">
-          <label style="margin:0;"><input type="checkbox" id="in-show-pen" onchange="applyInputs()"> Mostrar Marcador de Penales en Pantalla</label>
+          <label style="margin:0;color:#fde047;"><input type="checkbox" id="in-show-pen" onchange="applyInputs()"> ACTIVAR MARCADOR DE PENALES</label>
           <button class="btn-dark btn-sm" onclick="resetPenalties()">↺ Reiniciar Penales</button>
         </div>
         <div class="cols-2">
@@ -1594,6 +1467,7 @@
       </div>
     </div>
 
+    <!-- PANE 2: CLUBES -->
     <div class="tab-panel" id="pane-clubs">
       <div class="cols-3">
         <div class="box-card">
@@ -1641,11 +1515,12 @@
       </div>
     </div>
 
+    <!-- PANE 3: PLACAS -->
     <div class="tab-panel" id="pane-plates">
       <div class="cols-3">
         <div class="box-card">
           <h3>1. Intro Vidrio Transparente</h3>
-          <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:10px;">Escudos grandes, nombre del torneo arriba y estadio abajo sobre fondo vidrio transparente.</p>
+          <p class="help-note">Escudos grandes, nombre del torneo arriba y estadio abajo sobre fondo vidrio transparente.</p>
           <button class="btn-blue" onclick="showPlate('intro')">Mostrar / Ocultar Intro</button>
         </div>
 
@@ -1673,10 +1548,11 @@
       </div>
     </div>
 
+    <!-- PANE 4: ALINEACIONES -->
     <div class="tab-panel" id="pane-lineups">
       <div class="cols-3">
         <div class="box-card">
-          <h3>Alineación Local (hasta 30)</h3>
+          <h3>Alineación Local</h3>
           <label>Titulares (1 por línea)</label>
           <textarea id="in-lu-h-start" rows="7" oninput="applyInputs()">1 - J. Quispe
 2 - C. Huamán
@@ -1689,7 +1565,7 @@
 7 - F. Mendoza
 9 - G. Apaza
 11 - H. Vargas</textarea>
-          <label>Suplentes / Plantel (hasta 19)</label>
+          <label>Suplentes / Plantel</label>
           <textarea id="in-lu-h-subs" rows="6" oninput="applyInputs()">12 - P. Tapia
 13 - S. Hancco
 14 - W. Cárdenas
@@ -1701,7 +1577,7 @@
         </div>
 
         <div class="box-card">
-          <h3>Alineación Visitante (hasta 30)</h3>
+          <h3>Alineación Visitante</h3>
           <label>Titulares (1 por línea)</label>
           <textarea id="in-lu-a-start" rows="7" oninput="applyInputs()">1 - M. Torres
 2 - J. Paredes
@@ -1714,7 +1590,7 @@
 7 - A. Herrera
 9 - L. Castillo
 11 - F. Soto</textarea>
-          <label>Suplentes / Plantel (hasta 19)</label>
+          <label>Suplentes / Plantel</label>
           <textarea id="in-lu-a-subs" rows="6" oninput="applyInputs()">12 - G. Ríos
 13 - H. Peña
 14 - I. Campos
@@ -1745,10 +1621,172 @@
       </div>
     </div>
 
+    <!-- PANE VÓLEY: MARCADOR Y RACHA -->
+    <div class="tab-panel" id="pane-volley">
+      <div class="cols-3">
+        <div class="box-card">
+          <h3 id="lbl-vb-a-box">Equipo A</h3>
+          <div class="inline-group" style="justify-content:center;margin:10px 0;">
+            <button class="btn-red" onclick="vbPoint('a', -1)">-1</button>
+            <span class="score-counter" id="lbl-vb-a-pts">0</span>
+            <button class="btn-green" onclick="vbPoint('a', 1)">+1 PTO</button>
+          </div>
+          <div class="inline-group" style="justify-content:space-between;">
+            <span>Sets ganados: <strong id="lbl-vb-a-sets">0</strong></span>
+            <div>
+              <button class="btn-dark btn-sm" onclick="vbSet('a', -1)">-</button>
+              <button class="btn-blue btn-sm" onclick="vbSet('a', 1)">+ Set</button>
+            </div>
+          </div>
+          <button class="btn-gold btn-sm" style="width:100%;margin-top:6px;" onclick="vbServe('a')">🏐 Saque Equipo A</button>
+        </div>
+
+        <div class="box-card">
+          <h3>Control de Set y Racha</h3>
+          <label>Número de Set Actual</label>
+          <select id="in-vb-set-num" onchange="applyInputs()">
+            <option value="SET 1">SET 1</option>
+            <option value="SET 2">SET 2</option>
+            <option value="SET 3">SET 3</option>
+            <option value="SET 4">SET 4</option>
+            <option value="SET 5">SET 5</option>
+          </select>
+          <div class="inline-group">
+            <label style="margin:0;"><input type="checkbox" id="in-vb-show-racha" checked onchange="applyInputs()"> Mostrar Racha (zigzag) debajo del logo</label>
+          </div>
+          <div class="inline-group" style="margin-top:10px;">
+            <button class="btn-dark btn-sm" onclick="vbUndoLast()">↩ Deshacer último punto</button>
+            <button class="btn-red btn-sm" onclick="vbResetSet()">↺ Nuevo Set (0-0 y limpiar racha)</button>
+          </div>
+          <p class="help-note" style="margin-top:10px;">Cada vez que sumas un punto con <strong>+1 PTO</strong>, se dibuja automáticamente el puntito y la línea en zigzag en el gráfico de racha, autoajustando el espacio hasta 25+ puntos.</p>
+        </div>
+
+        <div class="box-card">
+          <h3 id="lbl-vb-b-box">Equipo B</h3>
+          <div class="inline-group" style="justify-content:center;margin:10px 0;">
+            <button class="btn-red" onclick="vbPoint('b', -1)">-1</button>
+            <span class="score-counter" id="lbl-vb-b-pts">0</span>
+            <button class="btn-green" onclick="vbPoint('b', 1)">+1 PTO</button>
+          </div>
+          <div class="inline-group" style="justify-content:space-between;">
+            <span>Sets ganados: <strong id="lbl-vb-b-sets">0</strong></span>
+            <div>
+              <button class="btn-dark btn-sm" onclick="vbSet('b', -1)">-</button>
+              <button class="btn-blue btn-sm" onclick="vbSet('b', 1)">+ Set</button>
+            </div>
+          </div>
+          <button class="btn-gold btn-sm" style="width:100%;margin-top:6px;" onclick="vbServe('b')">🏐 Saque Equipo B</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE VÓLEY: CONFIG EQUIPOS -->
+    <div class="tab-panel" id="pane-volley-cfg">
+      <div class="cols-3">
+        <div class="box-card">
+          <h3>Equipo A (Arriba)</h3>
+          <label>Nombre</label>
+          <input type="text" id="in-vb-a-name" value="EQUIPO A" oninput="applyInputs()">
+          <label>Color de Franja / Racha</label>
+          <input type="color" id="in-vb-a-color" value="#ef233c" oninput="applyInputs()">
+          <label>Logo Equipo A</label>
+          <input type="file" accept="image/*" onchange="loadFile(event, 'vbALogo')">
+        </div>
+        <div class="box-card">
+          <h3>Torneo de Vóley</h3>
+          <label>Título del Torneo</label>
+          <input type="text" id="in-vb-tournament" value="CAMPEONATO DE VÓLEY 2026" oninput="applyInputs()">
+          <label>Nombre del Canal (si no subes logo)</label>
+          <input type="text" id="in-vb-channel-mirror" value="LLAQTANCHIS TV" oninput="syncChannelName(this.value)">
+          <label>Logo del Canal</label>
+          <input type="file" accept="image/*" onchange="loadFile(event, 'channelLogo')">
+        </div>
+        <div class="box-card">
+          <h3>Equipo B (Abajo)</h3>
+          <label>Nombre</label>
+          <input type="text" id="in-vb-b-name" value="EQUIPO B" oninput="applyInputs()">
+          <label>Color de Franja / Racha</label>
+          <input type="color" id="in-vb-b-color" value="#2563eb" oninput="applyInputs()">
+          <label>Logo Equipo B</label>
+          <input type="file" accept="image/*" onchange="loadFile(event, 'vbBLogo')">
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE VÓLEY: ALINEACIÓN 6 -->
+    <div class="tab-panel" id="pane-volley-lineup">
+      <div class="cols-3">
+        <div class="box-card">
+          <h3>Equipo A (Plantel completo / 6 en cancha)</h3>
+          <label>Jugadoras (1 por línea — se muestran las 6 primeras en pantalla, el resto queda guardado)</label>
+          <textarea id="in-vb-lu-a-list" rows="9" oninput="applyInputs()"></textarea>
+          <label>DT Equipo A</label>
+          <input type="text" id="in-vb-lu-a-dt" oninput="applyInputs()">
+        </div>
+        <div class="box-card">
+          <h3>Mostrar en Transmisión</h3>
+          <p class="help-note">Muestra los dos recuadros separados con el logo, nombre completo y solo 6 jugadoras por equipo.</p>
+          <button class="btn-blue" style="width:100%;" onclick="toggleVbLineupPlate()">Mostrar / Ocultar Alineación 6 Vóley</button>
+        </div>
+        <div class="box-card">
+          <h3>Equipo B (Plantel completo / 6 en cancha)</h3>
+          <label>Jugadoras (1 por línea — se muestran las 6 primeras en pantalla, el resto queda guardado)</label>
+          <textarea id="in-vb-lu-b-list" rows="9" oninput="applyInputs()"></textarea>
+          <label>DT Equipo B</label>
+          <input type="text" id="in-vb-lu-b-dt" oninput="applyInputs()">
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE EVENTOS -->
+    <div class="tab-panel" id="pane-event">
+      <div class="cols-2">
+        <div class="box-card">
+          <h3>Banner para Eventos (Sin Marcadores)</h3>
+          <p class="help-note">Ideal para festivales de danzas, desfiles, corridas de toros, carreras de caballos, presentaciones de artistas y transmisiones especiales.</p>
+          <label>Título Principal del Evento</label>
+          <input type="text" id="in-event-title" value="GRAN FESTIVAL DE DANZAS 2026" oninput="applyInputs()">
+          <label>Subtítulo / Lugar / Fecha</label>
+          <input type="text" id="in-event-sub" value="TRANSMISIÓN EN VIVO • LLAQTANCHIS TV" oninput="applyInputs()">
+          <label>Plantillas rápidas</label>
+          <div class="inline-group">
+            <button class="btn-dark btn-sm" onclick="eventPreset('FESTIVAL DE DANZAS 2026', 'TRANSMISIÓN EN VIVO • DESDE ESPINAR')">Danzas</button>
+            <button class="btn-dark btn-sm" onclick="eventPreset('DESFILE CÍVICO ESCOLAR', 'EN VIVO POR LLAQTANCHIS TV')">Desfile</button>
+            <button class="btn-dark btn-sm" onclick="eventPreset('GRAN CORRIDA DE TOROS', 'TARDE TAURINA • EN DIRECTO')">Toros</button>
+            <button class="btn-dark btn-sm" onclick="eventPreset('CARRERA DE CABALLOS', 'TRANSMISIÓN ESPECIAL EN VIVO')">Caballos</button>
+            <button class="btn-dark btn-sm" onclick="eventPreset('PRESENTACIÓN DE ARTISTAS', 'CONCIERTO EN VIVO • LLAQTANCHIS TV')">Artistas</button>
+          </div>
+        </div>
+        <div class="box-card">
+          <h3>Estilo Visual del Banner</h3>
+          <label>Tipo de Letra (Tipografía)</label>
+          <select id="in-event-font" onchange="applyInputs()">
+            <option value="'Segoe UI', system-ui, sans-serif">Moderna (Segoe / System)</option>
+            <option value="Impact, 'Arial Black', sans-serif">Impactante Broadcast (Impact)</option>
+            <option value="Georgia, 'Times New Roman', serif">Elegante / Gala (Georgia)</option>
+            <option value="'Trebuchet MS', sans-serif">Clásica TV (Trebuchet MS)</option>
+            <option value="'Courier New', monospace">Digital (Monospace)</option>
+          </select>
+          <label>Fondo Degradado</label>
+          <select id="in-event-grad" onchange="applyInputs()">
+            <option value="linear-gradient(135deg, #0f172a 0%, #b91c1c 100%)">Negro + Rojo Intenso</option>
+            <option value="linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%)">Negro + Azul Rey</option>
+            <option value="linear-gradient(135deg, #78350f 0%, #d97706 50%, #451a03 100%)">Dorado / Fiesta</option>
+            <option value="linear-gradient(135deg, #064e3b 0%, #16a34a 100%)">Verde Esmeralda</option>
+            <option value="linear-gradient(135deg, #4c1d95 0%, #db2777 100%)">Púrpura + Magenta</option>
+            <option value="linear-gradient(135deg, #111827 0%, #374151 100%)">Gris Elegante</option>
+          </select>
+          <label>Color del Texto</label>
+          <input type="color" id="in-event-color" value="#ffffff" oninput="applyInputs()">
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE COMPARTIDA: AUSPICIADORES, 2 CELULARES Y OBS -->
     <div class="tab-panel" id="pane-sponsors">
       <div class="cols-3">
         <div class="box-card">
-          <h3>Carrusel de Auspiciadores</h3>
+          <h3>Carrusel de Auspiciadores Mejorado</h3>
           <label>Subir Logos de Auspiciadores</label>
           <input type="file" accept="image/*" multiple onchange="addSponsorFiles(event)">
           <label>Agregar Texto de Auspiciador</label>
@@ -1756,7 +1794,24 @@
             <input type="text" id="in-sponsor-txt" placeholder="Ej: EVENTOS CHEMO - ESPINAR" style="margin:0;">
             <button class="btn-green" onclick="addSponsorText()">+ Agregar</button>
           </div>
-          <label style="margin-top:8px;">Segundos por logo/texto</label>
+          <label>Tipografía del Texto</label>
+          <select id="in-sponsor-font" onchange="applyInputs()">
+            <option value="'Segoe UI', system-ui, sans-serif">Moderna (Segoe / System)</option>
+            <option value="Impact, 'Arial Black', sans-serif">Impactante Broadcast (Impact)</option>
+            <option value="Georgia, 'Times New Roman', serif">Elegante (Georgia)</option>
+            <option value="'Trebuchet MS', sans-serif">Clásica TV (Trebuchet MS)</option>
+          </select>
+          <label>Fondo Degradado del Carrusel</label>
+          <select id="in-sponsor-grad" onchange="applyInputs()">
+            <option value="linear-gradient(90deg, rgba(10,14,22,0.92) 0%, rgba(22,30,46,0.96) 50%, rgba(10,14,22,0.92) 100%)">Azul Noche (Original)</option>
+            <option value="linear-gradient(90deg, rgba(127,29,29,0.94) 0%, rgba(15,23,42,0.96) 50%, rgba(127,29,29,0.94) 100%)">Rojo Broadcast</option>
+            <option value="linear-gradient(90deg, rgba(30,58,138,0.94) 0%, rgba(15,23,42,0.96) 50%, rgba(30,58,138,0.94) 100%)">Azul Rey</option>
+            <option value="linear-gradient(90deg, rgba(120,53,15,0.94) 0%, rgba(180,83,9,0.94) 50%, rgba(120,53,15,0.94) 100%)">Dorado / Fuego</option>
+            <option value="linear-gradient(90deg, rgba(6,78,59,0.94) 0%, rgba(15,23,42,0.96) 50%, rgba(6,78,59,0.94) 100%)">Verde Estadio</option>
+          </select>
+          <label>Color del Texto</label>
+          <input type="color" id="in-sponsor-color" value="#ffffff" oninput="applyInputs()">
+          <label>Segundos por logo/texto</label>
           <input type="number" id="in-sponsor-sec" value="5" min="2" max="30" onchange="startSponsorLoop()">
           <div id="sponsor-tags" class="inline-group" style="margin-top:8px;"></div>
         </div>
@@ -1764,7 +1819,7 @@
         <div class="box-card">
           <h3>Sincronía entre 2 Celulares (Nube)</h3>
           <p class="help-note">
-            Pega aquí la URL de tu <b>Firebase Realtime Database</b> (o usa el enlace de sala para compartir). Así el cronómetro y los goles avanzan en ambos celulares al mismo tiempo.
+            Pega aquí la URL de tu <b>Firebase Realtime Database</b> para que el cronómetro y los marcadores avancen en ambos celulares al mismo tiempo.
           </p>
           <label>URL de Firebase Realtime Database</label>
           <input type="text" id="in-fb-url" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" oninput="applyInputs()">
@@ -1780,7 +1835,7 @@
         <div class="box-card">
           <h3>Enlace Transparente para OBS / vMix</h3>
           <p class="help-note">
-            Copia el enlace que termina en <b>?overlay=1</b> (incluye el estado sincronizado) y pégalo en <b>OBS Studio</b> (Navegador) o <b>vMix</b> (Web Browser) en <b>3840×2160</b> o <b>1920×1080</b>.
+            Copia el enlace con <b>?overlay=1</b> y pégalo en <b>OBS Studio</b> o <b>vMix</b> (Web Browser) en <b>1920×1080</b> o <b>3840×2160</b>.
           </p>
           <div class="link-box" id="overlay-link-txt"></div>
           <div class="inline-group">
@@ -1796,10 +1851,13 @@
 const SHIELD_H = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><path d="M10 10 H110 V75 C110 108 60 132 60 132 C60 132 10 108 10 75 Z" fill="#1e293b" stroke="#ffffff" stroke-width="6"/><path d="M35 16 H52 V118 L35 107 Z" fill="#ffffff"/><path d="M68 16 H85 V107 L68 118 Z" fill="#ffffff"/></svg>');
 const SHIELD_A = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><path d="M10 10 H110 V75 C110 108 60 132 60 132 C60 132 10 108 10 75 Z" fill="#1d4ed8" stroke="#facc15" stroke-width="6"/><circle cx="60" cy="65" r="26" fill="#dc2626" stroke="#ffffff" stroke-width="4"/></svg>');
 
-const STORE_KEY = "marcador_4k_espinar_v3";
-const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("marcador_4k_channel_v3") : null;
+const STORE_KEY = "marcador_4k_espinar_v4";
+const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("marcador_4k_channel_v4") : null;
 
 let appState = {
+  discipline: "football", // football | volleyball | event
+
+  // Fútbol
   homeName: "UNIÓN SOCIAL PACOPATA",
   homeAbbr: "UNI",
   homeColor: "#ffffff",
@@ -1825,34 +1883,23 @@ let appState = {
   channelLogo: "",
   sbBg: "",
 
-  min: 0,
-  sec: 0,
-  period: "1T",
-  extraMin: 0,
-  running: false,
-  timerBaseSec: 0,
-  timerStartedAt: 0,
-  updatedAt: 0,
+  min: 0, sec: 0, period: "1T", extraMin: 0,
+  running: false, timerBaseSec: 0, timerStartedAt: 0, updatedAt: 0,
 
-  showSb: true,
-  showBug: true,
-  showSponsors: true,
-  plate: "none",
+  showSb: true, showBug: true, showSponsors: true, plate: "none",
 
-  showPen: false,
-  penHome: [],
-  penAway: [],
-  goalFxActive: false,
-  goalFxSide: "home",
-  goalFxClub: "",
-  goalFxScorer: "",
-  goalFxTriggeredAt: 0,
-  goalFxMinute: 0,
+  // Penales independientes
+  showPen: false, penHome: [], penAway: [],
 
+  // Goal FX
+  goalFxActive: false, goalFxSide: "home", goalFxScorer: "",
+  goalFxTriggeredAt: 0, goalFxMinute: 0,
+
+  // Entretiempo / Final
   htftStatus: "FINAL DEL PRIMER TIEMPO",
-  htftHomeNotes: "",
-  htftAwayNotes: "",
+  htftHomeNotes: "", htftAwayNotes: "",
 
+  // Estadísticas
   stats: [
     { label: "Posesión (%)", home: 50, away: 50 },
     { label: "Remates", home: 6, away: 5 },
@@ -1862,37 +1909,54 @@ let appState = {
     { label: "Amarillas", home: 1, away: 1 }
   ],
 
+  // Alineaciones
   luHStart: "1 - J. Quispe\n2 - C. Huamán\n4 - R. Mamani\n5 - L. Condori\n3 - M. Choque\n6 - D. Ramos\n8 - A. Flores\n10 - E. Cruz\n7 - F. Mendoza\n9 - G. Apaza\n11 - H. Vargas",
   luHSubs: "12 - P. Tapia\n13 - S. Hancco\n14 - W. Cárdenas\n15 - K. Ticona\n16 - B. Lima\n17 - N. Pacsi",
   luHDt: "Prof. R. Aguilar",
-
   luAStart: "1 - M. Torres\n2 - J. Paredes\n3 - E. Rojas\n4 - V. Medina\n6 - O. Salazar\n5 - R. Chávez\n8 - D. Fernández\n10 - C. Gutiérrez\n7 - A. Herrera\n9 - L. Castillo\n11 - F. Soto",
   luASubs: "12 - G. Ríos\n13 - H. Peña\n14 - I. Campos\n15 - J. Cabrera\n16 - M. Lozano\n17 - R. Delgado",
   luADt: "Prof. M. Vilca",
 
-  refMain: "David Cordero",
-  refL1: "Víctor Medina",
-  refL2: "Alberto Gonzales",
-  ref4th: "Carlos Huayna",
-  narrator: "LLAQTANCHIS TV",
-  commentator: "Chemo 0810",
+  refMain: "David Cordero", refL1: "Víctor Medina", refL2: "Alberto Gonzales",
+  ref4th: "Carlos Huayna", narrator: "LLAQTANCHIS TV", commentator: "Chemo 0810",
 
+  // Vóley
+  vbTournament: "CAMPEONATO DE VÓLEY 2026",
+  vbSetLabel: "SET 1",
+  vbAName: "EQUIPO A", vbAColor: "#ef233c", vbALogo: SHIELD_H, vbAPts: 0, vbASets: 0,
+  vbBName: "EQUIPO B", vbBColor: "#2563eb", vbBLogo: SHIELD_A, vbBPts: 0, vbBSets: 0,
+  vbServe: "a",
+  vbShowRacha: true,
+  vbHistory: [], // array of 'a' | 'b'
+  vbLuA: "1 - Jugadora A1\n2 - Jugadora A2\n3 - Jugadora A3\n4 - Jugadora A4\n5 - Jugadora A5\n6 - Jugadora A6\n7 - Suplente A7\n8 - Suplente A8",
+  vbLuB: "1 - Jugadora B1\n2 - Jugadora B2\n3 - Jugadora B3\n4 - Jugadora B4\n5 - Jugadora B5\n6 - Jugadora B6\n7 - Suplente B7\n8 - Suplente B8",
+  vbLuADt: "Prof. DT A",
+  vbLuBDt: "Prof. DT B",
+  vbPlate: "none",
+
+  // Eventos
+  eventTitle: "GRAN FESTIVAL DE DANZAS 2026",
+  eventSub: "TRANSMISIÓN EN VIVO • LLAQTANCHIS TV",
+  eventFont: "'Segoe UI', system-ui, sans-serif",
+  eventGrad: "linear-gradient(135deg, #0f172a 0%, #b91c1c 100%)",
+  eventColor: "#ffffff",
+
+  // Auspiciadores mejorados
   sponsors: [
     { type: "text", val: "LLAQTANCHIS TV • LA NUEVA IMAGEN DEL SUR" },
     { type: "text", val: "GOOL 30 • TODO DEPORTES EN VIVO" }
   ],
   sponsorSec: 5,
+  sponsorFont: "'Segoe UI', system-ui, sans-serif",
+  sponsorGrad: "linear-gradient(90deg, rgba(10,14,22,0.92) 0%, rgba(22,30,46,0.96) 50%, rgba(10,14,22,0.92) 100%)",
+  sponsorColor: "#ffffff",
 
   fbUrl: "",
   roomId: "marcador-espinar-1"
 };
 
-let clockInt = null;
-let cloudPollInt = null;
-let sponsorInt = null;
-let spIdx = 0;
-let toastTimer = null;
-let isApplyingRemote = false;
+let clockInt = null, cloudPollInt = null, sponsorInt = null, spIdx = 0;
+let toastTimer = null, isApplyingRemote = false, goalFxHideTimeout = null;
 
 function showNotice(msg) {
   const el = document.getElementById("toast-notice");
@@ -1900,35 +1964,165 @@ function showNotice(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.classList.remove("show");
-  }, 2600);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
 function isOverlay() {
   return new URLSearchParams(window.location.search).get("overlay") === "1";
 }
 
+function setDiscipline(mode) {
+  appState.discipline = mode;
+  appState.plate = "none";
+  updateDisciplineUI();
+  paintStage();
+  saveAndSync();
+}
+
+function updateDisciplineUI() {
+  const d = appState.discipline || "football";
+  document.getElementById("mbtn-football").className = "mode-btn" + (d === "football" ? " active" : "");
+  document.getElementById("mbtn-volleyball").className = "mode-btn" + (d === "volleyball" ? " active mode-volley" : "");
+  document.getElementById("mbtn-event").className = "mode-btn" + (d === "event" ? " active mode-event" : "");
+
+  const triggers = document.querySelectorAll("#tab-bar .tab-trigger");
+  let firstVisible = null;
+  let activeStillVisible = false;
+  triggers.forEach(btn => {
+    const bd = btn.getAttribute("data-disc");
+    const show = (bd === "all" || bd === d);
+    btn.classList.toggle("disc-hidden", !show);
+    if (show && !firstVisible) firstVisible = btn;
+    if (show && btn.classList.contains("active")) activeStillVisible = true;
+  });
+  if (!activeStillVisible && firstVisible) {
+    firstVisible.click();
+  }
+}
+
+function syncChannelName(val) {
+  appState.channelName = val;
+  const el = document.getElementById("in-channel-name");
+  if (el) el.value = val;
+  paintStage();
+  saveAndSync();
+}
+
+/* ==================== VÓLEY ==================== */
+function vbPoint(side, delta) {
+  if (side === "a") {
+    appState.vbAPts = Math.max(0, appState.vbAPts + delta);
+    if (delta > 0) {
+      appState.vbHistory.push("a");
+      appState.vbServe = "a";
+    }
+  } else {
+    appState.vbBPts = Math.max(0, appState.vbBPts + delta);
+    if (delta > 0) {
+      appState.vbHistory.push("b");
+      appState.vbServe = "b";
+    }
+  }
+  paintStage();
+  saveAndSync();
+}
+
+function vbSet(side, delta) {
+  if (side === "a") appState.vbASets = Math.max(0, Math.min(5, appState.vbASets + delta));
+  else appState.vbBSets = Math.max(0, Math.min(5, appState.vbBSets + delta));
+  paintStage();
+  saveAndSync();
+}
+
+function vbServe(side) {
+  appState.vbServe = side;
+  paintStage();
+  saveAndSync();
+}
+
+function vbUndoLast() {
+  if (!appState.vbHistory.length) return;
+  const last = appState.vbHistory.pop();
+  if (last === "a") appState.vbAPts = Math.max(0, appState.vbAPts - 1);
+  else appState.vbBPts = Math.max(0, appState.vbBPts - 1);
+  appState.vbServe = appState.vbHistory.length ? appState.vbHistory[appState.vbHistory.length - 1] : "a";
+  paintStage();
+  saveAndSync();
+}
+
+function vbResetSet() {
+  appState.vbAPts = 0;
+  appState.vbBPts = 0;
+  appState.vbHistory = [];
+  paintStage();
+  saveAndSync();
+}
+
+function renderRachaZigzag() {
+  const svg = document.getElementById("racha-svg");
+  if (!svg) return;
+  const hist = Array.isArray(appState.vbHistory) ? appState.vbHistory : [];
+  const total = hist.length;
+  const w = 220, h = 360;
+  const xA = 56, xB = 164;
+  const padTop = 16, padBot = 16;
+
+  if (total === 0) {
+    svg.innerHTML = `<line x1="${xA}" y1="${padTop}" x2="${xA}" y2="${h - padBot}" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="4 4"/>
+                     <line x1="${xB}" y1="${padTop}" x2="${xB}" y2="${h - padBot}" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="4 4"/>
+                     <text x="110" y="180" text-anchor="middle" fill="#ffffff" stroke="rgba(0,0,0,0.85)" stroke-width="0.6" font-size="13" font-weight="800">Sin puntos aún</text>`;
+    return;
+  }
+
+  const maxVisibleSlots = Math.max(12, total);
+  const stepY = Math.min(24, (h - padTop - padBot) / Math.max(1, maxVisibleSlots - 1));
+  const dotR = total > 20 ? 4.8 : 6;
+
+  let linesHtml = `<line x1="${xA}" y1="${padTop}" x2="${xA}" y2="${h - padBot}" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="3 4"/>
+                   <line x1="${xB}" y1="${padTop}" x2="${xB}" y2="${h - padBot}" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+  let ptsHtml = "";
+  let prevX = null, prevY = null;
+
+  for (let i = 0; i < total; i++) {
+    const team = hist[i];
+    const x = team === "a" ? xA : xB;
+    const y = padTop + i * stepY;
+    const color = team === "a" ? (appState.vbAColor || "#ef233c") : (appState.vbBColor || "#2563eb");
+
+    if (prevX !== null) {
+      linesHtml += `<line x1="${prevX}" y1="${prevY}" x2="${x}" y2="${y}" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92"/>`;
+    }
+    ptsHtml += `<circle cx="${x}" cy="${y}" r="${dotR}" fill="${color}" stroke="#ffffff" stroke-width="1.8"/>`;
+    prevX = x; prevY = y;
+  }
+
+  svg.innerHTML = linesHtml + ptsHtml;
+}
+
+/* ==================== EVENTOS ==================== */
+function eventPreset(title, sub) {
+  appState.eventTitle = title;
+  appState.eventSub = sub;
+  document.getElementById("in-event-title").value = title;
+  document.getElementById("in-event-sub").value = sub;
+  paintStage();
+  saveAndSync();
+}
+
+/* ==================== STORE & SYNC ==================== */
 function encodeCompactState() {
   try {
     const payload = Object.assign({}, appState);
-    if (payload.homeLogo && payload.homeLogo.startsWith("data:")) payload.homeLogo = "";
-    if (payload.awayLogo && payload.awayLogo.startsWith("data:")) payload.awayLogo = "";
-    if (payload.channelLogo && payload.channelLogo.startsWith("data:")) payload.channelLogo = "";
-    if (payload.sbBg && payload.sbBg.startsWith("data:")) payload.sbBg = "";
-    if (Array.isArray(payload.sponsors)) {
-      payload.sponsors = payload.sponsors.filter(s => s && s.type === "text");
-    }
+    ["homeLogo", "awayLogo", "channelLogo", "sbBg", "vbALogo", "vbBLogo"].forEach(k => {
+      if (payload[k] && payload[k].startsWith("data:")) payload[k] = "";
+    });
+    if (Array.isArray(payload.sponsors)) payload.sponsors = payload.sponsors.filter(s => s && s.type === "text");
     const json = JSON.stringify(payload);
     const bytes = new TextEncoder().encode(json);
     let bin = "";
-    for (let i = 0; i < bytes.length; i++) {
-      bin += String.fromCharCode(bytes[i]);
-    }
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  } catch (e) {
-    return "";
-  }
+  } catch (e) { return ""; }
 }
 
 function decodeCompactState(token) {
@@ -1938,15 +2132,10 @@ function decodeCompactState(token) {
     while (b64.length % 4) b64 += "=";
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      bytes[i] = bin.charCodeAt(i);
-    }
-    const json = new TextDecoder().decode(bytes);
-    const parsed = JSON.parse(json);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
     return (parsed && typeof parsed === "object") ? parsed : null;
-  } catch (e) {
-    return null;
-  }
+  } catch (e) { return null; }
 }
 
 function writeHashStateToUrl() {
@@ -1954,57 +2143,41 @@ function writeHashStateToUrl() {
   if (!encoded || encoded.length > 180000) return;
   const nextHash = `#state=${encoded}`;
   if (window.location.hash !== nextHash) {
-    try {
-      history.replaceState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
-    } catch (e) {
-      window.location.hash = nextHash;
-    }
+    try { history.replaceState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`); }
+    catch (e) { window.location.hash = nextHash; }
   }
 }
 
 function readHashStateFromUrl() {
   const h = window.location.hash || "";
   const idx = h.indexOf("state=");
-  if (idx === -1) return null;
-  return decodeCompactState(h.slice(idx + 6));
+  return idx === -1 ? null : decodeCompactState(h.slice(idx + 6));
 }
 
 function getCleanFbBaseUrl() {
   const raw = (appState.fbUrl || "").trim().replace(/\/+$/, "");
-  if (!raw) return "";
-  if (!/^https?:\/\//i.test(raw)) return "";
-  return raw;
+  return (/^https?:\/\//i.test(raw)) ? raw : "";
 }
-
 function getSafeRoomSlug() {
-  const slug = (appState.roomId || "marcador-espinar-1")
-    .trim()
-    .replace(/[^a-zA-Z0-9_-]/g, "_");
-  return slug || "marcador-espinar-1";
+  return (appState.roomId || "marcador-espinar-1").trim().replace(/[^a-zA-Z0-9_-]/g, "_") || "marcador-espinar-1";
 }
-
 function getCloudEndpoint() {
   const base = getCleanFbBaseUrl();
-  if (!base) return "";
-  return `${base}/marcador_salas/${getSafeRoomSlug()}.json`;
+  return base ? `${base}/marcador_salas/${getSafeRoomSlug()}.json` : "";
 }
-
 function updateSyncBadge(modeText, isLive) {
   const pill = document.getElementById("sync-status-pill");
   if (!pill) return;
   pill.textContent = modeText;
   pill.classList.toggle("live", Boolean(isLive));
 }
-
 function computeElapsedSecondsNow() {
   const base = Math.max(0, parseInt(appState.timerBaseSec, 10) || 0);
   if (appState.running && appState.timerStartedAt > 0) {
-    const delta = Math.max(0, Math.floor((Date.now() - appState.timerStartedAt) / 1000));
-    return base + delta;
+    return base + Math.max(0, Math.floor((Date.now() - appState.timerStartedAt) / 1000));
   }
   return base;
 }
-
 function syncClockFieldsFromElapsed() {
   const totalSec = computeElapsedSecondsNow();
   appState.min = Math.floor(totalSec / 60);
@@ -2013,140 +2186,66 @@ function syncClockFieldsFromElapsed() {
 
 function pushCloudState() {
   const endpoint = getCloudEndpoint();
-  if (!endpoint) {
-    updateSyncBadge("● Enlace Directo Activo", true);
-    return;
-  }
+  if (!endpoint) { updateSyncBadge("● Enlace Directo Activo", true); return; }
   appState.updatedAt = Date.now();
-  fetch(endpoint, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(appState)
-  }).then((res) => {
-    if (res.ok) {
-      updateSyncBadge("● Nube Activa", true);
-    } else {
-      updateSyncBadge("● Revisar Nube", false);
-    }
-  }).catch(() => {
-    updateSyncBadge("● Enlace Directo Activo", true);
-  });
+  fetch(endpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(appState) })
+    .then(res => updateSyncBadge(res.ok ? "● Nube Activa" : "● Revisar Nube", res.ok))
+    .catch(() => updateSyncBadge("● Enlace Directo Activo", true));
 }
-
 function pullCloudState(showToast) {
   const endpoint = getCloudEndpoint();
   if (!endpoint) return;
   fetch(`${endpoint}?t=${Date.now()}`, { cache: "no-store" })
-    .then((res) => {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
-    .then((remoteData) => {
+    .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+    .then(remoteData => {
       updateSyncBadge("● Nube Activa", true);
-      if (!remoteData || typeof remoteData !== "object") {
-        if (showToast) showNotice("Nube conectada; sala vacía lista para usar");
-        return;
-      }
-      const localStamp = appState.updatedAt || 0;
-      const remoteStamp = remoteData.updatedAt || 0;
-      if (remoteStamp >= localStamp) {
+      if (!remoteData || typeof remoteData !== "object") return;
+      if ((remoteData.updatedAt || 0) >= (appState.updatedAt || 0)) {
         isApplyingRemote = true;
-        const keepFb = appState.fbUrl;
-        const keepRoom = appState.roomId;
         appState = Object.assign({}, appState, remoteData);
-        if (!appState.fbUrl && keepFb) appState.fbUrl = keepFb;
-        if (!appState.roomId && keepRoom) appState.roomId = keepRoom;
         syncClockFieldsFromElapsed();
-        try {
-          localStorage.setItem(STORE_KEY, JSON.stringify(appState));
-        } catch (e) {}
-        if (!isOverlay()) {
-          fillInputs();
-          renderStatsEditor();
-          renderSponsorTags();
-        }
-        paintStage();
-        renderSponsorSlide();
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(appState)); } catch (e) {}
+        if (!isOverlay()) { fillInputs(); renderStatsEditor(); renderSponsorTags(); updateDisciplineUI(); }
+        paintStage(); renderSponsorSlide();
         isApplyingRemote = false;
         if (showToast) showNotice("Sincronizado desde la nube");
       }
     })
-    .catch(() => {
-      updateSyncBadge("● Revisar URL Nube", false);
-      if (showToast) showNotice("No se pudo conectar con esa URL de Firebase");
-    });
+    .catch(() => { updateSyncBadge("● Revisar URL Nube", false); });
 }
-
 function testCloudSync() {
-  if (!getCleanFbBaseUrl()) {
-    showNotice("Escribe primero una URL válida de Firebase Realtime Database");
-    return;
-  }
-  pushCloudState();
-  pullCloudState(true);
+  if (!getCleanFbBaseUrl()) { showNotice("Escribe primero una URL válida de Firebase"); return; }
+  pushCloudState(); pullCloudState(true);
 }
-
 function startCloudLoop() {
   clearInterval(cloudPollInt);
-  if (!getCleanFbBaseUrl()) {
-    updateSyncBadge("● Enlace Directo Activo", true);
-    return;
-  }
+  if (!getCleanFbBaseUrl()) { updateSyncBadge("● Enlace Directo Activo", true); return; }
   pullCloudState(false);
-  cloudPollInt = setInterval(() => {
-    pullCloudState(false);
-  }, 1000);
+  cloudPollInt = setInterval(() => pullCloudState(false), 1200);
 }
-
 function saveAndSync() {
-  if (!isApplyingRemote) {
-    appState.updatedAt = Date.now();
-  }
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(appState));
-  } catch (e) {
-    console.warn("No se pudo guardar en localStorage:", e);
-  }
-  if (!isOverlay()) {
-    writeHashStateToUrl();
-    updateRemoteLinkPreview();
-  }
-  if (bc) {
-    bc.postMessage(appState);
-  }
-  if (!isApplyingRemote) {
-    pushCloudState();
-  }
+  if (!isApplyingRemote) appState.updatedAt = Date.now();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(appState)); } catch (e) {}
+  if (!isOverlay()) { writeHashStateToUrl(); updateRemoteLinkPreview(); }
+  if (bc) bc.postMessage(appState);
+  if (!isApplyingRemote) pushCloudState();
 }
-
 function loadStore() {
   const params = new URLSearchParams(window.location.search);
-  const urlRoom = params.get("room");
-  const urlFb = params.get("fb");
   const hashState = readHashStateFromUrl();
-
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      appState = Object.assign({}, appState, JSON.parse(raw));
-    }
-  } catch (e) {
-    console.warn("Error al leer estado guardado:", e);
+    if (raw) appState = Object.assign({}, appState, JSON.parse(raw));
+  } catch (e) {}
+  if (hashState && (isOverlay() || Number(hashState.updatedAt || 0) >= Number(appState.updatedAt || 0))) {
+    appState = Object.assign({}, appState, hashState);
   }
-
-  if (hashState) {
-    const hashStamp = Number(hashState.updatedAt || 0);
-    const localStamp = Number(appState.updatedAt || 0);
-    if (isOverlay() || hashStamp >= localStamp) {
-      appState = Object.assign({}, appState, hashState);
-    }
-  }
-
-  if (urlRoom) appState.roomId = urlRoom;
-  if (urlFb) appState.fbUrl = urlFb;
+  if (params.get("room")) appState.roomId = params.get("room");
+  if (params.get("fb")) appState.fbUrl = params.get("fb");
   syncClockFieldsFromElapsed();
 }
 
+/* ==================== RENDER & INPUTS ==================== */
 function renderStatsEditor() {
   const wrap = document.getElementById("stats-editor");
   if (!wrap) return;
@@ -2154,145 +2253,129 @@ function renderStatsEditor() {
   appState.stats.forEach((item, idx) => {
     const row = document.createElement("div");
     row.style.cssText = "display:grid;grid-template-columns:58px 1fr 58px;gap:6px;align-items:center;margin-bottom:6px;";
-    row.innerHTML = `
-      <input type="number" value="${item.home}" style="margin:0;text-align:center;" oninput="setStatVal(${idx}, 'home', this.value)">
-      <span style="font-size:0.78rem;text-align:center;color:#cbd5e1;">${item.label}</span>
-      <input type="number" value="${item.away}" style="margin:0;text-align:center;" oninput="setStatVal(${idx}, 'away', this.value)">
-    `;
+    row.innerHTML = `<input type="number" value="${item.home}" style="margin:0;text-align:center;" oninput="setStatVal(${idx}, 'home', this.value)">
+                     <span style="font-size:0.78rem;text-align:center;color:#cbd5e1;">${item.label}</span>
+                     <input type="number" value="${item.away}" style="margin:0;text-align:center;" oninput="setStatVal(${idx}, 'away', this.value)">`;
     wrap.appendChild(row);
   });
 }
-
 function setStatVal(idx, side, v) {
   appState.stats[idx][side] = Math.max(0, parseInt(v, 10) || 0);
-  paintStage();
-  saveAndSync();
+  paintStage(); saveAndSync();
 }
 
 function fillInputs() {
   const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v; };
-
   syncClockFieldsFromElapsed();
 
-  setV("in-home-name", appState.homeName);
-  setV("in-home-abbr", appState.homeAbbr);
-  setV("in-home-color", appState.homeColor);
-  setV("in-home-agg", appState.homeAgg);
-  setC("in-show-agg", appState.showAgg);
-
-  setV("in-away-name", appState.awayName);
-  setV("in-away-abbr", appState.awayAbbr);
-  setV("in-away-color", appState.awayColor);
+  setV("in-home-name", appState.homeName); setV("in-home-abbr", appState.homeAbbr); setV("in-home-color", appState.homeColor);
+  setV("in-home-agg", appState.homeAgg); setC("in-show-agg", appState.showAgg);
+  setV("in-away-name", appState.awayName); setV("in-away-abbr", appState.awayAbbr); setV("in-away-color", appState.awayColor);
   setV("in-away-agg", appState.awayAgg);
 
-  setV("in-tournament", appState.tournament);
-  setV("in-phase", appState.phase);
-  setV("in-venue", appState.venue);
-  setV("in-datetime", appState.datetime);
-  setV("in-channel-name", appState.channelName);
+  setV("in-tournament", appState.tournament); setV("in-phase", appState.phase); setV("in-venue", appState.venue);
+  setV("in-datetime", appState.datetime); setV("in-channel-name", appState.channelName); setV("in-vb-channel-mirror", appState.channelName);
 
-  setV("in-min", appState.min);
-  setV("in-sec", appState.sec);
-  setV("in-period", appState.period);
+  setV("in-min", appState.min); setV("in-sec", appState.sec); setV("in-period", appState.period);
+  setC("in-show-sb", appState.showSb); setC("in-show-bug", appState.showBug);
+  setC("in-show-sponsors", appState.showSponsors); setC("in-show-pen", appState.showPen);
 
-  setC("in-show-sb", appState.showSb);
-  setC("in-show-bug", appState.showBug);
-  setC("in-show-sponsors", appState.showSponsors);
-  setC("in-show-pen", appState.showPen);
+  setV("in-htft-status", appState.htftStatus); setV("in-htft-home-notes", appState.htftHomeNotes); setV("in-htft-away-notes", appState.htftAwayNotes);
+  setV("in-lu-h-start", appState.luHStart); setV("in-lu-h-subs", appState.luHSubs); setV("in-lu-h-dt", appState.luHDt);
+  setV("in-lu-a-start", appState.luAStart); setV("in-lu-a-subs", appState.luASubs); setV("in-lu-a-dt", appState.luADt);
+  setV("in-ref-main", appState.refMain); setV("in-ref-l1", appState.refL1); setV("in-ref-l2", appState.refL2);
+  setV("in-ref-4th", appState.ref4th); setV("in-narrator", appState.narrator); setV("in-commentator", appState.commentator);
 
-  setV("in-htft-status", appState.htftStatus);
-  setV("in-htft-home-notes", appState.htftHomeNotes);
-  setV("in-htft-away-notes", appState.htftAwayNotes);
+  setV("in-vb-tournament", appState.vbTournament); setV("in-vb-set-num", appState.vbSetLabel);
+  setV("in-vb-a-name", appState.vbAName); setV("in-vb-a-color", appState.vbAColor); setV("in-vb-lu-a-list", appState.vbLuA); setV("in-vb-lu-a-dt", appState.vbLuADt);
+  setV("in-vb-b-name", appState.vbBName); setV("in-vb-b-color", appState.vbBColor); setV("in-vb-lu-b-list", appState.vbLuB); setV("in-vb-lu-b-dt", appState.vbLuBDt);
+  setC("in-vb-show-racha", appState.vbShowRacha);
 
-  setV("in-lu-h-start", appState.luHStart);
-  setV("in-lu-h-subs", appState.luHSubs);
-  setV("in-lu-h-dt", appState.luHDt);
+  setV("in-event-title", appState.eventTitle); setV("in-event-sub", appState.eventSub);
+  setV("in-event-font", appState.eventFont); setV("in-event-grad", appState.eventGrad); setV("in-event-color", appState.eventColor);
 
-  setV("in-lu-a-start", appState.luAStart);
-  setV("in-lu-a-subs", appState.luASubs);
-  setV("in-lu-a-dt", appState.luADt);
-
-  setV("in-ref-main", appState.refMain);
-  setV("in-ref-l1", appState.refL1);
-  setV("in-ref-l2", appState.refL2);
-  setV("in-ref-4th", appState.ref4th);
-  setV("in-narrator", appState.narrator);
-  setV("in-commentator", appState.commentator);
-  setV("in-sponsor-sec", appState.sponsorSec);
-
-  setV("in-fb-url", appState.fbUrl || "");
-  setV("in-room-id", appState.roomId || "marcador-espinar-1");
+  setV("in-sponsor-sec", appState.sponsorSec); setV("in-sponsor-font", appState.sponsorFont);
+  setV("in-sponsor-grad", appState.sponsorGrad); setV("in-sponsor-color", appState.sponsorColor);
+  setV("in-fb-url", appState.fbUrl || ""); setV("in-room-id", appState.roomId || "marcador-espinar-1");
   updateRemoteLinkPreview();
 }
 
 function applyInputs() {
   const g = id => document.getElementById(id);
-  const prevFb = appState.fbUrl;
-  const prevRoom = appState.roomId;
+  const prevFb = appState.fbUrl, prevRoom = appState.roomId;
 
-  appState.homeName = g("in-home-name").value;
-  appState.homeAbbr = g("in-home-abbr").value.toUpperCase();
-  appState.homeColor = g("in-home-color").value;
-  appState.homeAgg = parseInt(g("in-home-agg").value, 10) || 0;
+  appState.homeName = g("in-home-name").value; appState.homeAbbr = g("in-home-abbr").value.toUpperCase();
+  appState.homeColor = g("in-home-color").value; appState.homeAgg = parseInt(g("in-home-agg").value, 10) || 0;
   appState.showAgg = g("in-show-agg").checked;
 
-  appState.awayName = g("in-away-name").value;
-  appState.awayAbbr = g("in-away-abbr").value.toUpperCase();
-  appState.awayColor = g("in-away-color").value;
-  appState.awayAgg = parseInt(g("in-away-agg").value, 10) || 0;
+  appState.awayName = g("in-away-name").value; appState.awayAbbr = g("in-away-abbr").value.toUpperCase();
+  appState.awayColor = g("in-away-color").value; appState.awayAgg = parseInt(g("in-away-agg").value, 10) || 0;
 
-  appState.tournament = g("in-tournament").value;
-  appState.phase = g("in-phase").value;
-  appState.venue = g("in-venue").value;
-  appState.datetime = g("in-datetime").value;
-  appState.channelName = g("in-channel-name").value;
-  appState.period = g("in-period").value;
+  appState.tournament = g("in-tournament").value; appState.phase = g("in-phase").value;
+  appState.venue = g("in-venue").value; appState.datetime = g("in-datetime").value;
+  appState.channelName = g("in-channel-name").value; appState.period = g("in-period").value;
 
-  appState.showSb = g("in-show-sb").checked;
-  appState.showBug = g("in-show-bug").checked;
-  appState.showSponsors = g("in-show-sponsors").checked;
-  if (g("in-show-pen")) appState.showPen = g("in-show-pen").checked;
+  appState.showSb = g("in-show-sb").checked; appState.showBug = g("in-show-bug").checked;
+  appState.showSponsors = g("in-show-sponsors").checked; appState.showPen = g("in-show-pen").checked;
 
-  appState.htftStatus = g("in-htft-status").value;
-  appState.htftHomeNotes = g("in-htft-home-notes").value;
-  appState.htftAwayNotes = g("in-htft-away-notes").value;
+  appState.htftStatus = g("in-htft-status").value; appState.htftHomeNotes = g("in-htft-home-notes").value; appState.htftAwayNotes = g("in-htft-away-notes").value;
+  appState.luHStart = g("in-lu-h-start").value; appState.luHSubs = g("in-lu-h-subs").value; appState.luHDt = g("in-lu-h-dt").value;
+  appState.luAStart = g("in-lu-a-start").value; appState.luASubs = g("in-lu-a-subs").value; appState.luADt = g("in-lu-a-dt").value;
+  appState.refMain = g("in-ref-main").value; appState.refL1 = g("in-ref-l1").value; appState.refL2 = g("in-ref-l2").value;
+  appState.ref4th = g("in-ref-4th").value; appState.narrator = g("in-narrator").value; appState.commentator = g("in-commentator").value;
 
-  appState.luHStart = g("in-lu-h-start").value;
-  appState.luHSubs = g("in-lu-h-subs").value;
-  appState.luHDt = g("in-lu-h-dt").value;
+  appState.vbTournament = g("in-vb-tournament").value; appState.vbSetLabel = g("in-vb-set-num").value;
+  appState.vbAName = g("in-vb-a-name").value; appState.vbAColor = g("in-vb-a-color").value; appState.vbLuA = g("in-vb-lu-a-list").value; appState.vbLuADt = g("in-vb-lu-a-dt").value;
+  appState.vbBName = g("in-vb-b-name").value; appState.vbBColor = g("in-vb-b-color").value; appState.vbLuB = g("in-vb-lu-b-list").value; appState.vbLuBDt = g("in-vb-lu-b-dt").value;
+  appState.vbShowRacha = g("in-vb-show-racha").checked;
 
-  appState.luAStart = g("in-lu-a-start").value;
-  appState.luASubs = g("in-lu-a-subs").value;
-  appState.luADt = g("in-lu-a-dt").value;
+  appState.eventTitle = g("in-event-title").value; appState.eventSub = g("in-event-sub").value;
+  appState.eventFont = g("in-event-font").value; appState.eventGrad = g("in-event-grad").value; appState.eventColor = g("in-event-color").value;
 
-  appState.refMain = g("in-ref-main").value;
-  appState.refL1 = g("in-ref-l1").value;
-  appState.refL2 = g("in-ref-l2").value;
-  appState.ref4th = g("in-ref-4th").value;
-  appState.narrator = g("in-narrator").value;
-  appState.commentator = g("in-commentator").value;
-
+  appState.sponsorFont = g("in-sponsor-font").value; appState.sponsorGrad = g("in-sponsor-grad").value; appState.sponsorColor = g("in-sponsor-color").value;
   if (g("in-fb-url")) appState.fbUrl = g("in-fb-url").value.trim();
   if (g("in-room-id")) appState.roomId = g("in-room-id").value.trim() || "marcador-espinar-1";
 
-  paintStage();
-  saveAndSync();
-
-  if (prevFb !== appState.fbUrl || prevRoom !== appState.roomId) {
-    startCloudLoop();
-  }
+  paintStage(); saveAndSync();
+  if (prevFb !== appState.fbUrl || prevRoom !== appState.roomId) startCloudLoop();
 }
 
-function paintPlayers(elId, raw, maxCount) {
+function paintPlayers(elId, raw, maxCount, clsName = "lu-card-slot") {
   const target = document.getElementById(elId);
   if (!target) return;
   const rows = (raw || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, maxCount);
-  target.innerHTML = rows.map(r => `<div class="lu-player">${r}</div>`).join("");
+  target.innerHTML = rows.map(r => `<div class="${clsName}">${r}</div>`).join("");
+}
+function toggleVbLineupPlate() {
+  appState.vbPlate = (appState.vbPlate === "lineups") ? "none" : "lineups";
+  paintStage();
+  saveAndSync();
 }
 
 function paintStage() {
   syncClockFieldsFromElapsed();
+  const d = appState.discipline || "football";
+
+  // Channel bug
+  const topImg = document.getElementById("out-top-brand-img");
+  const topTxt = document.getElementById("out-top-brand-txt");
+  const bugImg = document.getElementById("out-channel-logo");
+  const bugTxt = document.getElementById("out-channel-name");
+  if (appState.channelLogo) {
+    topImg.src = appState.channelLogo; topImg.style.display = "inline-block"; topTxt.textContent = appState.tournament;
+    bugImg.src = appState.channelLogo; bugImg.style.display = "block"; bugTxt.style.display = "none";
+  } else {
+    topImg.style.display = "none"; topTxt.textContent = appState.tournament || "EN VIVO";
+    bugImg.style.display = "none"; bugTxt.style.display = "block"; bugTxt.textContent = appState.channelName || "EN VIVO";
+  }
+  document.getElementById("bug-wrap").classList.toggle("is-hidden", !appState.showBug);
+
+  // ==================== FÚTBOL ====================
+  const isFootball = d === "football";
+  const showPenalties = isFootball && Boolean(appState.showPen);
+  document.getElementById("sb-wrap").classList.toggle("is-hidden", !isFootball || !appState.showSb || showPenalties);
+  document.getElementById("pen-standalone").classList.toggle("active", showPenalties);
 
   document.getElementById("out-home-stripe").style.background = appState.homeColor;
   document.getElementById("out-away-stripe").style.background = appState.awayColor;
@@ -2303,125 +2386,140 @@ function paintStage() {
   document.getElementById("out-home-score").textContent = appState.homeScore;
   document.getElementById("out-away-score").textContent = appState.awayScore;
 
-  const hAgg = document.getElementById("out-home-agg");
-  const aAgg = document.getElementById("out-away-agg");
+  const hAgg = document.getElementById("out-home-agg"), aAgg = document.getElementById("out-away-agg");
   hAgg.style.display = appState.showAgg ? "inline" : "none";
   aAgg.style.display = appState.showAgg ? "inline" : "none";
-  hAgg.textContent = `(${appState.homeAgg})`;
-  aAgg.textContent = `(${appState.awayAgg})`;
-
+  hAgg.textContent = `(${appState.homeAgg})`; aAgg.textContent = `(${appState.awayAgg})`;
   document.getElementById("out-home-reds").innerHTML = '<div class="sb-red-card"></div>'.repeat(appState.homeReds);
   document.getElementById("out-away-reds").innerHTML = '<div class="sb-red-card"></div>'.repeat(appState.awayReds);
-
-  const sbPanel = document.getElementById("sb-teams-panel");
-  sbPanel.style.backgroundImage = appState.sbBg
-    ? `linear-gradient(rgba(10,14,22,0.58), rgba(10,14,22,0.58)), url(${appState.sbBg})`
-    : "none";
-
-  const topImg = document.getElementById("out-top-brand-img");
-  const topTxt = document.getElementById("out-top-brand-txt");
-  const bugImg = document.getElementById("out-channel-logo");
-  const bugTxt = document.getElementById("out-channel-name");
-
-  if (appState.channelLogo) {
-    topImg.src = appState.channelLogo;
-    topImg.style.display = "inline-block";
-    topTxt.textContent = appState.tournament;
-    bugImg.src = appState.channelLogo;
-    bugImg.style.display = "block";
-    bugTxt.style.display = "none";
-  } else {
-    topImg.style.display = "none";
-    topTxt.textContent = appState.tournament || "EN VIVO";
-    bugImg.style.display = "none";
-    bugTxt.style.display = "block";
-    bugTxt.textContent = appState.channelName || "EN VIVO";
-  }
+  document.getElementById("sb-teams-panel").style.backgroundImage = appState.sbBg
+    ? `linear-gradient(rgba(10,14,22,0.58), rgba(10,14,22,0.58)), url(${appState.sbBg})` : "none";
 
   document.getElementById("out-period").textContent = appState.period;
   document.getElementById("out-clock").textContent = `${String(appState.min).padStart(2, "0")}:${String(appState.sec).padStart(2, "0")}`;
-
-  const mEl = document.getElementById("in-min");
-  const sEl = document.getElementById("in-sec");
+  const mEl = document.getElementById("in-min"), sEl = document.getElementById("in-sec");
   if (mEl && document.activeElement !== mEl) mEl.value = appState.min;
   if (sEl && document.activeElement !== sEl) sEl.value = appState.sec;
-
   const ex = document.getElementById("out-added");
-  if (appState.extraMin > 0) {
-    ex.style.display = "flex";
-    ex.textContent = `+${appState.extraMin}'`;
-  } else {
-    ex.style.display = "none";
-  }
+  ex.style.display = appState.extraMin > 0 ? "flex" : "none";
+  ex.textContent = `+${appState.extraMin}'`;
 
-  document.getElementById("sb-wrap").classList.toggle("is-hidden", !appState.showSb);
-  document.getElementById("bug-wrap").classList.toggle("is-hidden", !appState.showBug);
-  document.getElementById("sponsors-wrap").classList.toggle("is-hidden", !appState.showSponsors);
+  // Penales independientes
+  const pH = Array.isArray(appState.penHome) ? appState.penHome : [];
+  const pA = Array.isArray(appState.penAway) ? appState.penAway : [];
+  const hGoals = pH.filter(x => x === 1).length;
+  const aGoals = pA.filter(x => x === 1).length;
+  document.getElementById("out-pen-match-pill").textContent = `PARTIDO: ${appState.homeScore} - ${appState.awayScore}`;
+  document.getElementById("out-pen-home-logo").src = appState.homeLogo || SHIELD_H;
+  document.getElementById("out-pen-away-logo").src = appState.awayLogo || SHIELD_A;
+  document.getElementById("out-pen-home-name").textContent = appState.homeName;
+  document.getElementById("out-pen-away-name").textContent = appState.awayName;
+  document.getElementById("out-pen-home-total").textContent = hGoals;
+  document.getElementById("out-pen-away-total").textContent = aGoals;
 
-  const penWrap = document.getElementById("pen-wrap");
-  if (penWrap) {
-    penWrap.classList.toggle("active", Boolean(appState.showPen));
-    const pH = Array.isArray(appState.penHome) ? appState.penHome : [];
-    const pA = Array.isArray(appState.penAway) ? appState.penAway : [];
-    const hGoals = pH.filter(x => x === 1).length;
-    const aGoals = pA.filter(x => x === 1).length;
-
-    document.getElementById("out-pen-summary").textContent = `${hGoals} - ${aGoals}`;
-    document.getElementById("out-pen-home-abbr").textContent = appState.homeAbbr || "LOC";
-    document.getElementById("out-pen-away-abbr").textContent = appState.awayAbbr || "VIS";
-    document.getElementById("out-pen-home-total").textContent = hGoals;
-    document.getElementById("out-pen-away-total").textContent = aGoals;
-
-    const renderDots = (arr) => {
-      const slots = Math.max(5, arr.length);
-      let out = "";
-      for (let i = 0; i < slots; i++) {
-        if (i < arr.length) {
-          out += arr[i] === 1
-            ? `<div class="pen-dot scored">✔</div>`
-            : `<div class="pen-dot missed">✖</div>`;
-        } else {
-          out += `<div class="pen-dot"></div>`;
-        }
-      }
-      return out;
-    };
-    document.getElementById("out-pen-home-dots").innerHTML = renderDots(pH);
-    document.getElementById("out-pen-away-dots").innerHTML = renderDots(pA);
-
-    const lblPH = document.getElementById("lbl-pen-home-name");
-    if (lblPH) {
-      lblPH.textContent = `${appState.homeAbbr || "LOC"} (${hGoals})`;
-      document.getElementById("lbl-pen-away-name").textContent = `${appState.awayAbbr || "VIS"} (${aGoals})`;
-      const renderChips = (arr) => arr.length
-        ? arr.map((v, idx) => `<span style="padding:2px 7px;border-radius:4px;font-size:0.75rem;font-weight:800;background:${v === 1 ? '#16a34a' : '#dc2626'};color:#fff;">#${idx + 1} ${v === 1 ? '✔' : '✖'}</span>`).join("")
-        : `<span style="font-size:0.76rem;color:#64748b;">Sin cobros aún</span>`;
-      document.getElementById("ui-pen-home-list").innerHTML = renderChips(pH);
-      document.getElementById("ui-pen-away-list").innerHTML = renderChips(pA);
+  const renderDots = (arr) => {
+    const slots = Math.max(5, arr.length);
+    let out = "";
+    for (let i = 0; i < slots; i++) {
+      if (i < arr.length) out += arr[i] === 1 ? `<div class="pen-dot scored">✔</div>` : `<div class="pen-dot missed">✖</div>`;
+      else out += `<div class="pen-dot"></div>`;
     }
+    return out;
+  };
+  document.getElementById("out-pen-home-dots").innerHTML = renderDots(pH);
+  document.getElementById("out-pen-away-dots").innerHTML = renderDots(pA);
+
+  const lblPH = document.getElementById("lbl-pen-home-name");
+  if (lblPH) {
+    lblPH.textContent = `${appState.homeAbbr || "LOC"} (${hGoals})`;
+    document.getElementById("lbl-pen-away-name").textContent = `${appState.awayAbbr || "VIS"} (${aGoals})`;
+    const chips = (arr) => arr.length
+      ? arr.map((v, idx) => `<span style="padding:2px 7px;border-radius:4px;font-size:0.75rem;font-weight:800;background:${v === 1 ? '#16a34a' : '#dc2626'};color:#fff;">#${idx + 1} ${v === 1 ? '✔' : '✖'}</span>`).join("")
+      : `<span style="font-size:0.76rem;color:#64748b;">Sin cobros aún</span>`;
+    document.getElementById("ui-pen-home-list").innerHTML = chips(pH);
+    document.getElementById("ui-pen-away-list").innerHTML = chips(pA);
   }
 
+  // Goal FX
   const gfxOverlay = document.getElementById("goal-fx-overlay");
   if (gfxOverlay) {
-    const isFresh = appState.goalFxActive && (Date.now() - (appState.goalFxTriggeredAt || 0) < 5500);
+    const isFresh = isFootball && appState.goalFxActive && (Date.now() - (appState.goalFxTriggeredAt || 0) < 6500);
     gfxOverlay.classList.toggle("active", isFresh);
     if (isFresh) {
       const isHome = appState.goalFxSide === "home";
       document.getElementById("out-goal-fx-logo").src = isHome ? (appState.homeLogo || SHIELD_H) : (appState.awayLogo || SHIELD_A);
       document.getElementById("out-goal-fx-club").textContent = isHome ? appState.homeName : appState.awayName;
-      const scorerEl = document.getElementById("out-goal-fx-scorer");
-      const liveMin = Math.floor(computeElapsedSecondsNow() / 60);
-      const exactMin = (typeof appState.goalFxMinute === "number" && !Number.isNaN(appState.goalFxMinute))
-        ? appState.goalFxMinute
-        : liveMin;
-      const minStr = `${exactMin}'`;
-      scorerEl.textContent = appState.goalFxScorer ? `⚽ ${appState.goalFxScorer} (${minStr})` : `⚽ MINUTO ${minStr}`;
-      document.getElementById("out-goal-fx-h").textContent = appState.homeScore;
-      document.getElementById("out-goal-fx-a").textContent = appState.awayScore;
+      const liveSec = computeElapsedSecondsNow();
+      const autoMin = Math.floor(liveSec / 60) + (liveSec > 0 ? 1 : 0);
+      const minVal = typeof appState.goalFxMinute === "number" ? appState.goalFxMinute : autoMin;
+      const minEl = document.getElementById("out-goal-fx-min");
+      if (minEl) minEl.textContent = `${minVal}'`;
       document.getElementById("goal-fx-card").style.borderColor = isHome ? appState.homeColor : appState.awayColor;
     }
   }
 
+  // ==================== VÓLEY ====================
+  const isVolley = d === "volleyball";
+  document.getElementById("vb-wrap").classList.toggle("active", isVolley);
+  document.getElementById("racha-wrap").classList.toggle("active", isVolley && Boolean(appState.vbShowRacha));
+  document.getElementById("out-vb-tournament").textContent = appState.vbTournament;
+  document.getElementById("out-vb-set-badge").textContent = appState.vbSetLabel;
+  document.getElementById("out-vb-a-stripe").style.background = appState.vbAColor;
+  document.getElementById("out-vb-b-stripe").style.background = appState.vbBColor;
+  document.getElementById("out-vb-a-logo").src = appState.vbALogo || SHIELD_H;
+  document.getElementById("out-vb-b-logo").src = appState.vbBLogo || SHIELD_A;
+  document.getElementById("out-vb-a-name").textContent = appState.vbAName;
+  document.getElementById("out-vb-b-name").textContent = appState.vbBName;
+  document.getElementById("out-vb-a-sets").textContent = appState.vbASets;
+  document.getElementById("out-vb-b-sets").textContent = appState.vbBSets;
+  document.getElementById("out-vb-a-pts").textContent = appState.vbAPts;
+  document.getElementById("out-vb-b-pts").textContent = appState.vbBPts;
+  document.getElementById("out-racha-a-lbl").textContent = appState.vbAName || "EQ. A";
+  document.getElementById("out-racha-b-lbl").textContent = appState.vbBName || "EQ. B";
+  const rLogoA = document.getElementById("out-racha-a-logo");
+  const rLogoB = document.getElementById("out-racha-b-logo");
+  if (rLogoA) rLogoA.src = appState.vbALogo || SHIELD_H;
+  if (rLogoB) rLogoB.src = appState.vbBLogo || SHIELD_A;
+  if (isVolley) renderRachaZigzag();
+
+  const vbALbl = document.getElementById("lbl-vb-a-pts");
+  if (vbALbl) {
+    vbALbl.textContent = appState.vbAPts;
+    document.getElementById("lbl-vb-b-pts").textContent = appState.vbBPts;
+    document.getElementById("lbl-vb-a-sets").textContent = appState.vbASets;
+    document.getElementById("lbl-vb-b-sets").textContent = appState.vbBSets;
+    document.getElementById("lbl-vb-a-box").textContent = appState.vbAName;
+    document.getElementById("lbl-vb-b-box").textContent = appState.vbBName;
+  }
+
+  // ==================== EVENTOS / AUSPICIADORES ====================
+  const isEvent = d === "event";
+  document.getElementById("event-banner-wrap").classList.toggle("active", isEvent);
+  document.getElementById("sponsors-wrap").classList.toggle("is-hidden", isEvent || !appState.showSponsors);
+
+  const evCard = document.getElementById("event-banner-card");
+  evCard.style.background = appState.eventGrad || "linear-gradient(135deg, #0b1222 0%, #991b1b 55%, #1d4ed8 100%)";
+  const evTitle = document.getElementById("out-event-title");
+  const evSub = document.getElementById("out-event-sub");
+  evTitle.style.fontFamily = appState.eventFont;
+  evTitle.style.color = appState.eventColor;
+  evSub.style.fontFamily = appState.eventFont;
+  evSub.style.color = appState.eventColor;
+  if (evTitle.textContent !== appState.eventTitle || evSub.textContent !== appState.eventSub) {
+    evTitle.classList.add("ev-text-swap");
+    evSub.classList.add("ev-text-swap");
+    setTimeout(() => {
+      evTitle.textContent = appState.eventTitle;
+      evSub.textContent = appState.eventSub;
+      evTitle.classList.remove("ev-text-swap");
+      evSub.classList.remove("ev-text-swap");
+    }, 220);
+  }
+
+  const dock = document.getElementById("sponsors-dock");
+  if (dock) dock.style.background = appState.sponsorGrad;
+
+  // ==================== PLACAS FÚTBOL ====================
   document.getElementById("out-intro-tournament").textContent = appState.tournament;
   document.getElementById("out-intro-phase").textContent = appState.phase;
   document.getElementById("out-intro-home-logo").src = appState.homeLogo || SHIELD_H;
@@ -2444,38 +2542,33 @@ function paintStage() {
   document.getElementById("out-stats-away-logo").src = appState.awayLogo || SHIELD_A;
   document.getElementById("out-stats-home-abbr").textContent = appState.homeAbbr;
   document.getElementById("out-stats-away-abbr").textContent = appState.awayAbbr;
-  const sList = document.getElementById("out-stats-list");
-  sList.innerHTML = appState.stats.map(st => {
+  document.getElementById("out-stats-list").innerHTML = appState.stats.map(st => {
     const sum = (st.home + st.away) || 1;
     const hp = Math.round((st.home / sum) * 100);
-    const ap = 100 - hp;
     const unit = st.label.includes("%") ? "%" : "";
-    return `
-      <div class="stat-item">
-        <div class="stat-meta">
-          <span>${st.home}${unit}</span>
-          <span class="lbl">${st.label}</span>
-          <span>${st.away}${unit}</span>
-        </div>
-        <div class="stat-track">
-          <div class="stat-fill-h" style="width:${hp}%;background:${appState.homeColor};"></div>
-          <div class="stat-fill-a" style="width:${ap}%;background:${appState.awayColor};"></div>
-        </div>
-      </div>
-    `;
+    return `<div class="stat-item"><div class="stat-meta"><span>${st.home}${unit}</span><span class="lbl">${st.label}</span><span>${st.away}${unit}</span></div>
+            <div class="stat-track"><div class="stat-fill-h" style="width:${hp}%;background:${appState.homeColor};"></div><div class="stat-fill-a" style="width:${100-hp}%;background:${appState.awayColor};"></div></div></div>`;
   }).join("");
 
-  document.getElementById("out-lu-title").textContent = `ALINEACIONES OFICIALES • ${appState.tournament}`;
   document.getElementById("out-lu-home-logo").src = appState.homeLogo || SHIELD_H;
   document.getElementById("out-lu-away-logo").src = appState.awayLogo || SHIELD_A;
   document.getElementById("out-lu-home-name").textContent = appState.homeName;
   document.getElementById("out-lu-away-name").textContent = appState.awayName;
-  paintPlayers("out-lu-home-starters", appState.luHStart, 11);
-  paintPlayers("out-lu-home-subs", appState.luHSubs, 19);
-  paintPlayers("out-lu-away-starters", appState.luAStart, 11);
-  paintPlayers("out-lu-away-subs", appState.luASubs, 19);
+  paintPlayers("out-lu-home-starters", appState.luHStart, 11, "lu-card-slot");
+  paintPlayers("out-lu-away-starters", appState.luAStart, 11, "lu-card-slot");
   document.getElementById("out-lu-home-dt").textContent = `DT: ${appState.luHDt}`;
   document.getElementById("out-lu-away-dt").textContent = `DT: ${appState.luADt}`;
+
+  document.getElementById("out-vb-lu-a-logo").src = appState.vbALogo || SHIELD_H;
+  document.getElementById("out-vb-lu-b-logo").src = appState.vbBLogo || SHIELD_A;
+  document.getElementById("out-vb-lu-a-name").textContent = appState.vbAName;
+  document.getElementById("out-vb-lu-b-name").textContent = appState.vbBName;
+  paintPlayers("out-vb-lu-a-six", appState.vbLuA, 6, "vb-lu-slot");
+  paintPlayers("out-vb-lu-b-six", appState.vbLuB, 6, "vb-lu-slot");
+  document.getElementById("out-vb-lu-a-dt").textContent = `DT: ${appState.vbLuADt}`;
+  document.getElementById("out-vb-lu-b-dt").textContent = `DT: ${appState.vbLuBDt}`;
+  const vbLuEl = document.getElementById("plate-vb-lineups");
+  if (vbLuEl) vbLuEl.classList.toggle("active", isVolley && appState.vbPlate === "lineups");
 
   document.getElementById("out-officials-grid").innerHTML = `
     <div class="official-row"><span class="official-role">Árbitro Principal</span><span class="official-val">${appState.refMain}</span></div>
@@ -2488,7 +2581,7 @@ function paintStage() {
 
   ["intro", "htft", "stats", "lineups", "officials"].forEach(p => {
     const el = document.getElementById(`plate-${p}`);
-    if (el) el.classList.toggle("active", appState.plate === p);
+    if (el) el.classList.toggle("active", isFootball && appState.plate === p);
   });
 
   const hs = document.getElementById("lbl-home-score");
@@ -2502,216 +2595,129 @@ function paintStage() {
   }
 }
 
-let goalFxHideTimeout = null;
+/* ==================== CONTROLES FÚTBOL ==================== */
+function formatClock(totalSec) {
+  const s = Math.max(0, parseInt(totalSec, 10) || 0);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
 
 function triggerGoalFx(side) {
   syncClockFieldsFromElapsed();
   const inp = document.getElementById(side === "home" ? "in-home-scorer" : "in-away-scorer");
   const minInp = document.getElementById(side === "home" ? "in-home-goal-min" : "in-away-goal-min");
-  const clockMinInp = document.getElementById("in-min");
-  const scorerName = inp ? inp.value.trim() : "";
-
-  let chosenMin = Math.floor(computeElapsedSecondsNow() / 60);
+  const elapsedSec = computeElapsedSecondsNow();
+  const clockFormatted = formatClock(elapsedSec);
+  let chosenMin = Math.floor(elapsedSec / 60) + (elapsedSec > 0 ? 1 : 0);
+  let chosenClock = clockFormatted;
   if (minInp && minInp.value !== "") {
     chosenMin = Math.max(0, parseInt(minInp.value, 10) || 0);
-  } else if (!appState.running && clockMinInp && clockMinInp.value !== "") {
-    chosenMin = Math.max(0, parseInt(clockMinInp.value, 10) || 0);
+    chosenClock = `${String(chosenMin).padStart(2, "0")}:00`;
   }
-
   appState.goalFxSide = side;
-  appState.goalFxScorer = scorerName;
+  appState.goalFxScorer = inp ? inp.value.trim() : "";
   appState.goalFxMinute = chosenMin;
+  appState.goalFxClock = chosenClock;
   appState.goalFxActive = true;
   appState.goalFxTriggeredAt = Date.now();
   if (inp) inp.value = "";
   if (minInp) minInp.value = "";
-  paintStage();
-  saveAndSync();
+  paintStage(); saveAndSync();
   clearTimeout(goalFxHideTimeout);
-  goalFxHideTimeout = setTimeout(() => {
-    appState.goalFxActive = false;
-    paintStage();
-    saveAndSync();
-  }, 5500);
+  goalFxHideTimeout = setTimeout(() => { appState.goalFxActive = false; paintStage(); saveAndSync(); }, 6500);
 }
-
 function addGoal(side, delta) {
   if (side === "home") appState.homeScore = Math.max(0, appState.homeScore + delta);
   else appState.awayScore = Math.max(0, appState.awayScore + delta);
-  if (delta > 0) {
-    triggerGoalFx(side);
-  } else {
-    paintStage();
-    saveAndSync();
-  }
+  if (delta > 0) triggerGoalFx(side);
+  else { paintStage(); saveAndSync(); }
 }
-
 function addPenalty(side, val) {
   if (!Array.isArray(appState.penHome)) appState.penHome = [];
   if (!Array.isArray(appState.penAway)) appState.penAway = [];
-  if (side === "home") appState.penHome.push(val);
-  else appState.penAway.push(val);
+  if (side === "home") appState.penHome.push(val); else appState.penAway.push(val);
   appState.showPen = true;
-  const chk = document.getElementById("in-show-pen");
-  if (chk) chk.checked = true;
-  paintStage();
-  saveAndSync();
+  const chk = document.getElementById("in-show-pen"); if (chk) chk.checked = true;
+  paintStage(); saveAndSync();
 }
-
 function undoPenalty(side) {
   if (side === "home" && Array.isArray(appState.penHome)) appState.penHome.pop();
   if (side === "away" && Array.isArray(appState.penAway)) appState.penAway.pop();
-  paintStage();
-  saveAndSync();
+  paintStage(); saveAndSync();
 }
-
-function resetPenalties() {
-  appState.penHome = [];
-  appState.penAway = [];
-  paintStage();
-  saveAndSync();
-}
-
+function resetPenalties() { appState.penHome = []; appState.penAway = []; paintStage(); saveAndSync(); }
 function addCard(side, delta) {
   if (side === "home") appState.homeReds = Math.max(0, Math.min(5, appState.homeReds + delta));
   else appState.awayReds = Math.max(0, Math.min(5, appState.awayReds + delta));
-  paintStage();
-  saveAndSync();
+  paintStage(); saveAndSync();
 }
-
 function startLocalTickLoop() {
   clearInterval(clockInt);
-  clockInt = setInterval(() => {
-    if (appState.running) {
-      paintStage();
-    }
-  }, 500);
+  clockInt = setInterval(() => { if (appState.running) paintStage(); }, 500);
 }
-
 function runTimer() {
-  if (appState.running) {
-    paintStage();
-    return;
-  }
+  if (appState.running) return;
   appState.timerBaseSec = computeElapsedSecondsNow();
-  appState.timerStartedAt = Date.now();
-  appState.running = true;
-  paintStage();
-  saveAndSync();
+  appState.timerStartedAt = Date.now(); appState.running = true;
+  paintStage(); saveAndSync();
 }
-
 function stopTimer() {
   appState.timerBaseSec = computeElapsedSecondsNow();
-  appState.timerStartedAt = 0;
-  appState.running = false;
-  syncClockFieldsFromElapsed();
-  paintStage();
-  saveAndSync();
+  appState.timerStartedAt = 0; appState.running = false;
+  syncClockFieldsFromElapsed(); paintStage(); saveAndSync();
 }
-
 function zeroTimer() {
-  appState.running = false;
-  appState.timerBaseSec = 0;
-  appState.timerStartedAt = 0;
-  appState.min = 0;
-  appState.sec = 0;
-  document.getElementById("in-min").value = 0;
-  document.getElementById("in-sec").value = 0;
-  paintStage();
-  saveAndSync();
+  appState.running = false; appState.timerBaseSec = 0; appState.timerStartedAt = 0;
+  appState.min = 0; appState.sec = 0;
+  document.getElementById("in-min").value = 0; document.getElementById("in-sec").value = 0;
+  paintStage(); saveAndSync();
 }
-
 function manualTimer() {
   const m = Math.max(0, parseInt(document.getElementById("in-min").value, 10) || 0);
   const s = Math.max(0, Math.min(59, parseInt(document.getElementById("in-sec").value, 10) || 0));
-  appState.min = m;
-  appState.sec = s;
-  appState.timerBaseSec = (m * 60) + s;
-  if (appState.running) {
-    appState.timerStartedAt = Date.now();
-  }
-  paintStage();
-  saveAndSync();
+  appState.min = m; appState.sec = s; appState.timerBaseSec = m * 60 + s;
+  if (appState.running) appState.timerStartedAt = Date.now();
+  paintStage(); saveAndSync();
 }
-
 function setHalf(min, period) {
-  appState.running = false;
-  appState.timerBaseSec = min * 60;
-  appState.timerStartedAt = 0;
-  appState.min = min;
-  appState.sec = 0;
-  appState.period = period;
-  appState.extraMin = 0;
-  document.getElementById("in-min").value = min;
-  document.getElementById("in-sec").value = 0;
+  appState.running = false; appState.timerBaseSec = min * 60; appState.timerStartedAt = 0;
+  appState.min = min; appState.sec = 0; appState.period = period; appState.extraMin = 0;
+  document.getElementById("in-min").value = min; document.getElementById("in-sec").value = 0;
   document.getElementById("in-period").value = period;
-  paintStage();
-  saveAndSync();
+  paintStage(); saveAndSync();
 }
+function setExtra(n) { appState.extraMin = n; paintStage(); saveAndSync(); }
+function showPlate(name) { appState.plate = (appState.plate === name) ? "none" : name; paintStage(); saveAndSync(); }
 
-function setExtra(n) {
-  appState.extraMin = n;
-  paintStage();
-  saveAndSync();
-}
-
-function showPlate(name) {
-  appState.plate = (appState.plate === name) ? "none" : name;
-  paintStage();
-  saveAndSync();
-}
-
+/* ==================== ARCHIVOS Y AUSPICIADORES ==================== */
 function loadFile(evt, prop) {
   const f = evt.target.files && evt.target.files[0];
   if (!f) return;
   const rd = new FileReader();
-  rd.onload = () => {
-    appState[prop] = rd.result;
-    paintStage();
-    saveAndSync();
-    showNotice("Imagen cargada correctamente");
-  };
+  rd.onload = () => { appState[prop] = rd.result; paintStage(); saveAndSync(); showNotice("Imagen cargada"); };
   rd.readAsDataURL(f);
 }
-
-function clearSbBg() {
-  appState.sbBg = "";
-  paintStage();
-  saveAndSync();
-}
-
+function clearSbBg() { appState.sbBg = ""; paintStage(); saveAndSync(); }
 function addSponsorFiles(evt) {
   Array.from(evt.target.files || []).forEach(f => {
     const rd = new FileReader();
     rd.onload = () => {
       appState.sponsors.push({ type: "img", val: rd.result, name: f.name });
-      renderSponsorTags();
-      renderSponsorSlide();
-      saveAndSync();
+      renderSponsorTags(); renderSponsorSlide(); saveAndSync();
     };
     rd.readAsDataURL(f);
   });
 }
-
 function addSponsorText() {
   const inp = document.getElementById("in-sponsor-txt");
-  const txt = inp.value.trim();
-  if (!txt) return;
+  const txt = inp.value.trim(); if (!txt) return;
   appState.sponsors.push({ type: "text", val: txt });
-  inp.value = "";
-  renderSponsorTags();
-  renderSponsorSlide();
-  saveAndSync();
+  inp.value = ""; renderSponsorTags(); renderSponsorSlide(); saveAndSync();
 }
-
 function removeSponsorItem(i) {
   appState.sponsors.splice(i, 1);
   if (spIdx >= appState.sponsors.length) spIdx = 0;
-  renderSponsorTags();
-  renderSponsorSlide();
-  saveAndSync();
+  renderSponsorTags(); renderSponsorSlide(); saveAndSync();
 }
-
 function renderSponsorTags() {
   const box = document.getElementById("sponsor-tags");
   if (!box) return;
@@ -2719,272 +2725,116 @@ function renderSponsorTags() {
     <span style="background:#1e293b;border:1px solid #334155;padding:5px 9px;border-radius:6px;font-size:0.78rem;display:inline-flex;align-items:center;gap:6px;">
       ${s.type === "img" ? (s.name || "Logo " + (i + 1)) : s.val}
       <button class="btn-red btn-sm" style="padding:2px 6px;" onclick="removeSponsorItem(${i})">✕</button>
-    </span>
-  `).join("");
+    </span>`).join("");
 }
-
 function renderSponsorSlide() {
   const slide = document.getElementById("out-sponsor-slide");
   if (!slide) return;
   if (!appState.sponsors.length) {
-    slide.innerHTML = "<span>TU AUSPICIO AQUÍ</span>";
+    slide.innerHTML = `<span style="font-family:${appState.sponsorFont};color:${appState.sponsorColor}">TU AUSPICIO AQUÍ</span>`;
     return;
   }
   const cur = appState.sponsors[spIdx % appState.sponsors.length];
   slide.classList.add("anim-out");
   setTimeout(() => {
-    slide.innerHTML = cur.type === "img" ? `<img src="${cur.val}" alt="Auspicio">` : `<span>${cur.val}</span>`;
+    slide.innerHTML = cur.type === "img"
+      ? `<img src="${cur.val}" alt="Auspicio">`
+      : `<span style="font-family:${appState.sponsorFont};color:${appState.sponsorColor}">${cur.val}</span>`;
     slide.classList.remove("anim-out");
   }, 200);
 }
-
 function startSponsorLoop() {
   const secInp = document.getElementById("in-sponsor-sec");
   if (secInp) appState.sponsorSec = Math.max(2, parseInt(secInp.value, 10) || 5);
   clearInterval(sponsorInt);
   sponsorInt = setInterval(() => {
-    if (appState.sponsors.length > 1) {
-      spIdx = (spIdx + 1) % appState.sponsors.length;
-      renderSponsorSlide();
-    }
+    if (appState.sponsors.length > 1) { spIdx = (spIdx + 1) % appState.sponsors.length; renderSponsorSlide(); }
   }, appState.sponsorSec * 1000);
   if (!isApplyingRemote) saveAndSync();
 }
 
+/* ==================== UI HELPERS ==================== */
 function switchTab(id, btn) {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".tab-trigger").forEach(b => b.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   btn.classList.add("active");
 }
-
 function setBgMode(mode) {
   const box = document.getElementById("stage-box");
   box.classList.remove("mode-pitch", "mode-chroma");
   document.querySelectorAll(".bg-switch button").forEach(b => b.classList.remove("active"));
-  if (mode === "pitch") {
-    box.classList.add("mode-pitch");
-    document.getElementById("btn-bg-pitch").classList.add("active");
-  } else if (mode === "chroma") {
-    box.classList.add("mode-chroma");
-    document.getElementById("btn-bg-chroma").classList.add("active");
-  } else {
-    document.getElementById("btn-bg-trans").classList.add("active");
-  }
+  if (mode === "pitch") { box.classList.add("mode-pitch"); document.getElementById("btn-bg-pitch").classList.add("active"); }
+  else if (mode === "chroma") { box.classList.add("mode-chroma"); document.getElementById("btn-bg-chroma").classList.add("active"); }
+  else document.getElementById("btn-bg-trans").classList.add("active");
 }
-
 function fitStage() {
-  const box = document.getElementById("stage-box");
-  const stg = document.getElementById("gfx-stage");
+  const box = document.getElementById("stage-box"), stg = document.getElementById("gfx-stage");
   if (!box || !stg) return;
-  const s = Math.min(box.clientWidth / 1920, box.clientHeight / 1080);
-  stg.style.transform = `scale(${s})`;
+  stg.style.transform = `scale(${Math.min(box.clientWidth / 1920, box.clientHeight / 1080)})`;
 }
-
 function getOverlayLink() {
   const base = window.location.href.split("#")[0].split("?")[0];
-  const room = encodeURIComponent(getSafeRoomSlug());
-  const fb = encodeURIComponent(getCleanFbBaseUrl());
+  const room = encodeURIComponent(getSafeRoomSlug()), fb = encodeURIComponent(getCleanFbBaseUrl());
   const encoded = encodeCompactState();
   const query = fb ? `?overlay=1&room=${room}&fb=${fb}` : `?overlay=1`;
   return encoded ? `${base}${query}#state=${encoded}` : `${base}${query}`;
 }
-
 function getRemoteControlLink() {
   const base = window.location.href.split("#")[0].split("?")[0];
-  const room = encodeURIComponent(getSafeRoomSlug());
-  const fb = encodeURIComponent(getCleanFbBaseUrl());
-  if (fb) return `${base}?room=${room}&fb=${fb}`;
-  return `${base}?room=${room}`;
+  const room = encodeURIComponent(getSafeRoomSlug()), fb = encodeURIComponent(getCleanFbBaseUrl());
+  return fb ? `${base}?room=${room}&fb=${fb}` : `${base}?room=${room}`;
 }
-
 function updateRemoteLinkPreview() {
-  const rBox = document.getElementById("remote-link-txt");
-  if (rBox) rBox.textContent = getRemoteControlLink();
-  const oBox = document.getElementById("overlay-link-txt");
-  if (oBox) oBox.textContent = getOverlayLink();
+  const rBox = document.getElementById("remote-link-txt"); if (rBox) rBox.textContent = getRemoteControlLink();
+  const oBox = document.getElementById("overlay-link-txt"); if (oBox) oBox.textContent = getOverlayLink();
 }
-
-function copyRemoteControlUrl() {
-  const link = getRemoteControlLink();
+function copyText(text, msg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(link).then(() => {
-      showNotice("Enlace para el 2do celular copiado");
-    }).catch(() => {
-      fallbackCopyText(link);
-    });
-  } else {
-    fallbackCopyText(link);
-  }
+    navigator.clipboard.writeText(text).then(() => showNotice(msg)).catch(() => showNotice("Copia desde el recuadro"));
+  } else showNotice("Copia desde el recuadro");
 }
-
-function copyOverlayUrl() {
-  const link = getOverlayLink();
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(link).then(() => {
-      showNotice("Enlace overlay copiado al portapapeles");
-    }).catch(() => {
-      fallbackCopyText(link);
-    });
-  } else {
-    fallbackCopyText(link);
-  }
-}
-
-function fallbackCopyText(text) {
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    document.body.removeChild(ta);
-    showNotice("Enlace copiado");
-  } catch (e) {
-    showNotice("Copia el enlace desde el recuadro de la Pestaña 5");
-  }
-}
-
-function openOverlayPopup() {
-  window.open(getOverlayLink(), "_blank", "width=1280,height=720");
-}
-
+function copyRemoteControlUrl() { copyText(getRemoteControlLink(), "Enlace para el 2do celular copiado"); }
+function copyOverlayUrl() { copyText(getOverlayLink(), "Enlace overlay copiado"); }
+function openOverlayPopup() { window.open(getOverlayLink(), "_blank", "width=1280,height=720"); }
 function downloadStandaloneHtml() {
-  try {
-    const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "suite-grafica-deportiva-4k.html";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showNotice("Descargando suite-grafica-deportiva-4k.html");
-  } catch (e) {
-    showNotice("No se pudo iniciar la descarga");
-  }
+  const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = "suite-grafica-deportiva-4k-v13.html";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 if (bc) {
   bc.onmessage = (e) => {
-    if (e.data) {
-      isApplyingRemote = true;
-      appState = Object.assign({}, appState, e.data);
-      syncClockFieldsFromElapsed();
-      paintStage();
-      renderSponsorSlide();
-      isApplyingRemote = false;
-    }
+    if (!e.data) return;
+    isApplyingRemote = true;
+    appState = Object.assign({}, appState, e.data);
+    syncClockFieldsFromElapsed(); paintStage(); renderSponsorSlide();
+    isApplyingRemote = false;
   };
 }
-
 window.addEventListener("storage", (e) => {
   if (e.key === STORE_KEY && e.newValue) {
     try {
       isApplyingRemote = true;
       appState = Object.assign({}, appState, JSON.parse(e.newValue));
-      syncClockFieldsFromElapsed();
-      paintStage();
-      renderSponsorSlide();
+      syncClockFieldsFromElapsed(); paintStage(); renderSponsorSlide();
       isApplyingRemote = false;
     } catch (err) {}
   }
 });
-
-window.addEventListener("hashchange", () => {
-  const hashState = readHashStateFromUrl();
-  if (!hashState) return;
-  isApplyingRemote = true;
-  appState = Object.assign({}, appState, hashState);
-  syncClockFieldsFromElapsed();
-  if (!isOverlay()) {
-    fillInputs();
-    renderStatsEditor();
-    renderSponsorTags();
-  }
-  paintStage();
-  renderSponsorSlide();
-  isApplyingRemote = false;
-});
-
 window.addEventListener("resize", fitStage);
 window.addEventListener("DOMContentLoaded", () => {
   loadStore();
-  if (isOverlay()) {
-    document.body.classList.add("overlay-mode");
-  } else {
-    renderStatsEditor();
-    fillInputs();
-    renderSponsorTags();
-    writeHashStateToUrl();
-    updateRemoteLinkPreview();
+  if (isOverlay()) document.body.classList.add("overlay-mode");
+  else {
+    renderStatsEditor(); fillInputs(); renderSponsorTags(); updateDisciplineUI();
+    writeHashStateToUrl(); updateRemoteLinkPreview();
   }
-  paintStage();
-  renderSponsorSlide();
-  startSponsorLoop();
-  startLocalTickLoop();
-  startCloudLoop();
-  fitStage();
+  paintStage(); renderSponsorSlide(); startSponsorLoop(); startLocalTickLoop(); startCloudLoop(); fitStage();
 });
-
-function getVmixBaseUrl() {
-  const host = (window.location && window.location.hostname && window.location.hostname !== "")
-    ? window.location.hostname
-    : "127.0.0.1";
-  const targetHost = (host === "localhost") ? "127.0.0.1" : host;
-  return `http://${targetHost}:8088/api/`;
-}
-
-function sendVmixCommand(fnName, params = {}) {
-  const url = new URL(getVmixBaseUrl());
-  url.searchParams.set("Function", fnName);
-  Object.entries(params).forEach(([k, v]) => {
-    if (v !== undefined && v !== null) {
-      url.searchParams.set(k, String(v));
-    }
-  });
-  fetch(url.toString(), { mode: "no-cors", cache: "no-store" }).catch(() => {});
-}
-
-function vmixInput1ToOverlay1() {
-  sendVmixCommand("OverlayInput1In", { Input: 1 });
-}
-
-function vmixInput1OutOverlay1() {
-  sendVmixCommand("OverlayInput1Out", { Input: 1 });
-}
-
-function vmixRefreshInput1() {
-  sendVmixCommand("BrowserRestart", { Input: 1 });
-}
-
-(function hookVmixDirectApi() {
-  if (typeof showPlate === "function" && !showPlate._vmixHooked) {
-    const origShowPlate = showPlate;
-    showPlate = function(name) {
-      const res = origShowPlate.apply(this, arguments);
-      if (typeof appState !== "undefined") {
-        if (appState.plate && appState.plate !== "none") {
-          vmixInput1ToOverlay1();
-        }
-      }
-      return res;
-    };
-    showPlate._vmixHooked = true;
-  }
-
-  if (typeof triggerGoalFx === "function" && !triggerGoalFx._vmixHooked) {
-    const origGoalFx = triggerGoalFx;
-    triggerGoalFx = function() {
-      const res = origGoalFx.apply(this, arguments);
-      vmixInput1ToOverlay1();
-      return res;
-    };
-    triggerGoalFx._vmixHooked = true;
-  }
-})();
 </script>
 </body>
 </html>
