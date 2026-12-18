@@ -493,13 +493,14 @@
     position: absolute;
     top: 142px;
     right: 54px;
-    width: 266px;
-    background: linear-gradient(160deg, rgba(10, 15, 28, 0.84) 0%, rgba(17, 25, 44, 0.78) 100%) !important;
+    width: 292px;
+    min-height: 540px;
+    background: linear-gradient(160deg, rgba(10, 15, 28, 0.88) 0%, rgba(17, 25, 44, 0.84) 100%) !important;
     backdrop-filter: blur(12px) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.36);
-    border-radius: 14px;
-    padding: 10px 12px 12px;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.40);
+    border-radius: 16px;
+    padding: 12px 14px 28px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
     display: none;
     flex-direction: column;
     z-index: 24;
@@ -550,7 +551,7 @@
   }
   .racha-svg-box {
     width: 100%;
-    height: 360px;
+    height: 450px;
     display: block;
   }
 
@@ -1154,7 +1155,7 @@
               <div class="racha-team-lbl" id="out-racha-b-lbl">EQ. B</div>
             </div>
           </div>
-          <svg class="racha-svg-box" id="racha-svg" viewBox="0 0 220 360" preserveAspectRatio="xMidYMin meet"></svg>
+          <svg class="racha-svg-box" id="racha-svg" viewBox="0 0 240 450" preserveAspectRatio="xMidYMin meet"></svg>
         </div>
 
         <!-- ANIMACIÓN GOL -->
@@ -2063,20 +2064,20 @@ function renderRachaZigzag() {
   if (!svg) return;
   const hist = Array.isArray(appState.vbHistory) ? appState.vbHistory : [];
   const total = hist.length;
-  const w = 220, h = 360;
-  const xA = 56, xB = 164;
-  const padTop = 16, padBot = 16;
+  const w = 240, h = 450;
+  const xA = 62, xB = 178;
+  const padTop = 20, padBot = 24;
 
   if (total === 0) {
     svg.innerHTML = `<line x1="${xA}" y1="${padTop}" x2="${xA}" y2="${h - padBot}" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="4 4"/>
                      <line x1="${xB}" y1="${padTop}" x2="${xB}" y2="${h - padBot}" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="4 4"/>
-                     <text x="110" y="180" text-anchor="middle" fill="#ffffff" stroke="rgba(0,0,0,0.85)" stroke-width="0.6" font-size="13" font-weight="800">Sin puntos aún</text>`;
+                     <text x="120" y="220" text-anchor="middle" fill="#ffffff" stroke="rgba(0,0,0,0.85)" stroke-width="0.6" font-size="14" font-weight="800">Sin puntos aún</text>`;
     return;
   }
 
-  const maxVisibleSlots = Math.max(12, total);
-  const stepY = Math.min(24, (h - padTop - padBot) / Math.max(1, maxVisibleSlots - 1));
-  const dotR = total > 20 ? 4.8 : 6;
+  const maxVisibleSlots = Math.max(14, total);
+  const stepY = Math.min(26, (h - padTop - padBot) / Math.max(1, maxVisibleSlots - 1));
+  const dotR = total > 22 ? 7.2 : 9.5;
 
   let linesHtml = `<line x1="${xA}" y1="${padTop}" x2="${xA}" y2="${h - padBot}" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="3 4"/>
                    <line x1="${xB}" y1="${padTop}" x2="${xB}" y2="${h - padBot}" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
@@ -2221,11 +2222,113 @@ function startCloudLoop() {
   clearInterval(cloudPollInt);
   if (!getCleanFbBaseUrl()) { updateSyncBadge("● Enlace Directo Activo", true); return; }
   pullCloudState(false);
-  cloudPollInt = setInterval(() => pullCloudState(false), 1200);
+  cloudPollInt = setInterval(() => pullCloudState(false), 350);
 }
+
+/* ==================== PERSISTENCIA AUTOMÁTICA DE IMÁGENES (IndexedDB) ==================== */
+const IDB_NAME = "marcador_4k_assets_v15";
+const IDB_STORE = "assets";
+const IMAGE_PROPS = ["homeLogo", "awayLogo", "channelLogo", "sbBg", "vbALogo", "vbBLogo"];
+let idbReadyPromise = null;
+
+function openAssetDB() {
+  if (idbReadyPromise) return idbReadyPromise;
+  idbReadyPromise = new Promise((resolve) => {
+    if (!("indexedDB" in window)) return resolve(null);
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+  return idbReadyPromise;
+}
+
+async function idbSetAsset(key, value) {
+  const db = await openAssetDB();
+  if (!db) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(value || "", key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) { resolve(false); }
+  });
+}
+
+async function idbGetAsset(key) {
+  const db = await openAssetDB();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+
+async function persistAllAssetsToIDB() {
+  for (const prop of IMAGE_PROPS) {
+    if (typeof appState[prop] === "string" && appState[prop]) {
+      await idbSetAsset("prop_" + prop, appState[prop]);
+    }
+  }
+  if (Array.isArray(appState.sponsors)) {
+    const imgSponsors = appState.sponsors.filter(s => s && s.type === "img" && s.val);
+    await idbSetAsset("sponsors_img", imgSponsors);
+  }
+}
+
+async function restoreAssetsFromIDB() {
+  let restored = false;
+  for (const prop of IMAGE_PROPS) {
+    const saved = await idbGetAsset("prop_" + prop);
+    if (typeof saved === "string" && saved.length > 0) {
+      if (!appState[prop] || appState[prop] === SHIELD_H || appState[prop] === SHIELD_A || appState[prop] !== saved) {
+        appState[prop] = saved;
+        restored = true;
+      }
+    }
+  }
+  const savedImgSponsors = await idbGetAsset("sponsors_img");
+  if (Array.isArray(savedImgSponsors) && savedImgSponsors.length > 0) {
+    const existing = Array.isArray(appState.sponsors) ? appState.sponsors : [];
+    const hasImg = existing.some(s => s && s.type === "img");
+    if (!hasImg) {
+      appState.sponsors = savedImgSponsors.concat(existing);
+      restored = true;
+    }
+  }
+  if (restored) {
+    paintStage();
+    renderSponsorTags();
+    renderSponsorSlide();
+  }
+}
+
 function saveAndSync() {
   if (!isApplyingRemote) appState.updatedAt = Date.now();
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(appState)); } catch (e) {}
+  if (!isApplyingRemote) persistAllAssetsToIDB();
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(appState));
+  } catch (e) {
+    // Si localStorage se llena por imágenes pesadas, guardar versión ligera sin base64 pero manteniendo IndexedDB
+    try {
+      const lite = Object.assign({}, appState);
+      IMAGE_PROPS.forEach(k => { if (lite[k] && lite[k].startsWith("data:")) lite[k] = ""; });
+      if (Array.isArray(lite.sponsors)) lite.sponsors = lite.sponsors.filter(s => s && s.type === "text");
+      localStorage.setItem(STORE_KEY, JSON.stringify(lite));
+    } catch (e2) {}
+  }
   if (!isOverlay()) { writeHashStateToUrl(); updateRemoteLinkPreview(); }
   if (bc) bc.postMessage(appState);
   if (!isApplyingRemote) pushCloudState();
@@ -2450,10 +2553,10 @@ function paintStage() {
       document.getElementById("out-goal-fx-logo").src = isHome ? (appState.homeLogo || SHIELD_H) : (appState.awayLogo || SHIELD_A);
       document.getElementById("out-goal-fx-club").textContent = isHome ? appState.homeName : appState.awayName;
       const liveSec = computeElapsedSecondsNow();
-      const autoMin = Math.floor(liveSec / 60) + (liveSec > 0 ? 1 : 0);
-      const minVal = typeof appState.goalFxMinute === "number" ? appState.goalFxMinute : autoMin;
+      const exactFallback = formatClock(liveSec);
+      const exactVal = appState.goalFxExactTime || appState.goalFxClock || exactFallback;
       const minEl = document.getElementById("out-goal-fx-min");
-      if (minEl) minEl.textContent = `${minVal}'`;
+      if (minEl) minEl.textContent = `${exactVal}`;
       document.getElementById("goal-fx-card").style.borderColor = isHome ? appState.homeColor : appState.awayColor;
     }
   }
@@ -2617,6 +2720,7 @@ function triggerGoalFx(side) {
   appState.goalFxScorer = inp ? inp.value.trim() : "";
   appState.goalFxMinute = chosenMin;
   appState.goalFxClock = chosenClock;
+  appState.goalFxExactTime = chosenClock;
   appState.goalFxActive = true;
   appState.goalFxTriggeredAt = Date.now();
   if (inp) inp.value = "";
@@ -2693,10 +2797,16 @@ function loadFile(evt, prop) {
   const f = evt.target.files && evt.target.files[0];
   if (!f) return;
   const rd = new FileReader();
-  rd.onload = () => { appState[prop] = rd.result; paintStage(); saveAndSync(); showNotice("Imagen cargada"); };
+  rd.onload = async () => {
+    appState[prop] = rd.result;
+    await idbSetAsset("prop_" + prop, rd.result);
+    paintStage();
+    saveAndSync();
+    showNotice("Imagen guardada automáticamente");
+  };
   rd.readAsDataURL(f);
 }
-function clearSbBg() { appState.sbBg = ""; paintStage(); saveAndSync(); }
+async function clearSbBg() { appState.sbBg = ""; await idbSetAsset("prop_sbBg", ""); paintStage(); saveAndSync(); }
 function addSponsorFiles(evt) {
   Array.from(evt.target.files || []).forEach(f => {
     const rd = new FileReader();
@@ -2801,7 +2911,7 @@ function downloadStandaloneHtml() {
   const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = "suite-grafica-deportiva-4k-v13.html";
+  const a = document.createElement("a"); a.href = url; a.download = "suite-grafica-deportiva-4k-v15.html";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -2834,6 +2944,7 @@ window.addEventListener("DOMContentLoaded", () => {
     writeHashStateToUrl(); updateRemoteLinkPreview();
   }
   paintStage(); renderSponsorSlide(); startSponsorLoop(); startLocalTickLoop(); startCloudLoop(); fitStage();
+  restoreAssetsFromIDB();
 });
 </script>
 </body>
